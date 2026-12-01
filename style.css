@@ -1,0 +1,638 @@
+/* ==================================================
+   ESTILOS GENERALES
+================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #111827;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+
+/* ==================================================
+   BARRA SUPERIOR
+================================================== */
+
+.barra-superior {
+    min-height: 85px;
+    background: #1f2937;
+    border-bottom: 1px solid #374151;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    color: #f5c76b;
+}
+
+.recursos {
+    display: flex;
+    gap: 35px;
+}
+
+.recurso {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.recurso span {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.recurso strong {
+    font-size: 19px;
+    color: #f5c76b;
+}
+
+
+/* ==================================================
+   ESTRUCTURA PRINCIPAL
+================================================== */
+
+.contenedor {
+    display: flex;
+    min-height: calc(100vh - 85px);
+}
+
+.menu {
+    width: 260px;
+    background: #1f2937;
+    padding: 25px 18px;
+    border-right: 1px solid #374151;
+    flex-shrink: 0;
+}
+
+.menu h3 {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 20px;
+}
+
+.menu-boton {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #d1d5db;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.menu-boton:hover {
+    background: #374151;
+}
+
+.menu-boton.activo {
+    background: #374151;
+    color: #f5c76b;
+}
+
+.menu-boton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   TRABAJO MANUAL
+================================================== */
+
+.trabajo {
+    margin-top: 45px;
+    padding: 15px;
+    background: #111827;
+    border-radius: 10px;
+}
+
+.trabajo h3 {
+    color: #f5c76b;
+}
+
+.trabajo p {
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+#trabajar {
+    width: 100%;
+    padding: 13px;
+    background: #d6a84f;
+    color: #111827;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#trabajar:hover {
+    background: #f5c76b;
+}
+
+
+/* ==================================================
+   CONTENIDO
+================================================== */
+
+.contenido {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.titulo h1 {
+    font-size: 28px;
+}
+
+.titulo p {
+    color: #9ca3af;
+    margin-top: 8px;
+}
+
+.estado {
+    color: #4ade80;
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   NEGOCIOS, PERSONAL Y MEJORAS
+================================================== */
+
+.lista-negocios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.lista-negocios > div {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 22px;
+    transition: 0.2s;
+}
+
+.lista-negocios > div:hover {
+    border-color: #d6a84f;
+    transform: translateY(-3px);
+}
+
+.lista-negocios h3 {
+    color: #f5c76b;
+    margin-bottom: 12px;
+}
+
+.lista-negocios p {
+    color: #9ca3af;
+    font-size: 13px;
+    margin: 9px 0;
+}
+
+.lista-negocios button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 12px;
+    background: #d6a84f;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.lista-negocios button:hover {
+    background: #f5c76b;
+}
+
+.lista-negocios button:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.seccion-negocios,
+.seccion-mejoras {
+    margin-bottom: 45px;
+}
+
+.seccion-negocios h2,
+.seccion-mejoras h2 {
+    color: #f5c76b;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.seccion-negocios > p,
+.seccion-mejoras > p {
+    color: #9ca3af;
+    margin-bottom: 22px;
+}
+
+
+/* ==================================================
+   PANEL FINANCIERO
+================================================== */
+
+.panel-financiero {
+    margin-top: 20px;
+}
+
+.estadisticas-financieras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+}
+
+.tarjeta-financiera {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.tarjeta-financiera span {
+    display: block;
+    color: #9ca3af;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.tarjeta-financiera strong {
+    color: #f5c76b;
+    font-size: 23px;
+}
+
+
+/* ==================================================
+   BOLSA DE VALORES
+================================================== */
+
+#seccion-inversiones {
+    animation: aparecer 0.3s ease;
+}
+
+#seccion-inversiones .titulo {
+    margin-bottom: 28px;
+}
+
+#seccion-inversiones .estado {
+    background: #123b2b;
+    padding: 9px 14px;
+    border-radius: 20px;
+    border: 1px solid #166534;
+}
+
+
+/* RESUMEN DE CARTERA */
+
+.mercado-resumen {
+    margin-bottom: 28px;
+}
+
+.mercado-resumen .tarjeta-financiera {
+    min-height: 115px;
+    transition: 0.2s;
+}
+
+.mercado-resumen .tarjeta-financiera:hover {
+    border-color: #d6a84f;
+    transform: translateY(-3px);
+}
+
+
+/* CONTENEDORES DEL MERCADO */
+
+.mercado-contenedor {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.mercado-contenedor h2 {
+    color: #f5c76b;
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.mercado-contenedor > p {
+    color: #9ca3af;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+
+/* ENCABEZADO DEL MERCADO */
+
+.mercado-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+
+/* ==================================================
+   TABLA DE COTIZACIONES
+================================================== */
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabla-mercado {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.tabla-mercado thead {
+    background: #111827;
+}
+
+.tabla-mercado th {
+    text-align: left;
+    padding: 17px 14px;
+    font-size: 12px;
+    color: #9ca3af;
+    font-weight: normal;
+    border-bottom: 1px solid #374151;
+}
+
+.tabla-mercado td {
+    padding: 18px 14px;
+    border-bottom: 1px solid #374151;
+    font-size: 14px;
+    color: #d1d5db;
+}
+
+.tabla-mercado tbody tr {
+    transition: 0.2s;
+}
+
+.tabla-mercado tbody tr:hover {
+    background: #263449;
+}
+
+.tabla-mercado tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-mercado td:first-child {
+    color: #f5c76b;
+    font-weight: bold;
+}
+
+.tabla-mercado button {
+    background: #d6a84f;
+    color: #111827;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tabla-mercado button:hover {
+    background: #f5c76b;
+    transform: translateY(-2px);
+}
+
+.tabla-mercado button:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* INDICADORES DE MERCADO */
+
+.variacion-positiva {
+    color: #4ade80 !important;
+    font-weight: bold;
+}
+
+.variacion-negativa {
+    color: #f87171 !important;
+    font-weight: bold;
+}
+
+.variacion-neutra {
+    color: #9ca3af !important;
+}
+
+
+/* ==================================================
+   GRÁFICO
+================================================== */
+
+.selector-mercado {
+    background: #111827;
+    color: #f5c76b;
+    border: 1px solid #374151;
+    border-radius: 7px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    width: 260px;
+    max-width: 100%;
+    outline: none;
+    cursor: pointer;
+}
+
+.selector-mercado:focus {
+    border-color: #d6a84f;
+}
+
+.grafico-contenedor {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 15px;
+    overflow: hidden;
+}
+
+#grafico-mercado {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ==================================================
+   CARTERA DE INVERSIONES
+================================================== */
+
+#cartera-inversiones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.tarjeta-cartera {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 20px;
+    transition: 0.2s;
+}
+
+.tarjeta-cartera:hover {
+    border-color: #d6a84f;
+    transform: translateY(-3px);
+}
+
+.tarjeta-cartera h3 {
+    color: #f5c76b;
+    margin-bottom: 15px;
+}
+
+.tarjeta-cartera p {
+    color: #9ca3af;
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+.tarjeta-cartera strong {
+    color: white;
+}
+
+.tarjeta-cartera button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 12px;
+    background: #b45353;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tarjeta-cartera button:hover {
+    background: #dc6262;
+}
+
+.cartera-vacia {
+    grid-column: 1 / -1;
+    background: #111827;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    color: #9ca3af;
+    border: 1px dashed #4b5563;
+}
+
+
+/* ==================================================
+   ANIMACIONES
+================================================== */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ==================================================
+   RESPONSIVE
+================================================== */
+
+@media (max-width: 1000px) {
+
+    .estadisticas-financieras {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .contenido {
+        padding: 25px;
+    }
+
+}
+
+@media (max-width: 750px) {
+
+    .contenedor {
+        flex-direction: column;
+    }
+
+    .menu {
+        width: 100%;
+        border-right: none;
+    }
+
+    .contenido {
+        padding: 20px;
+    }
+
+    .barra-superior {
+        height: auto;
+        padding: 20px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .recursos {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .titulo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .estadisticas-financieras {
+        grid-template-columns: 1fr;
+    }
+
+    .mercado-contenedor {
+        padding: 17px;
+    }
+
+    .grafico-contenedor {
+        height: 240px;
+    }
+
+}

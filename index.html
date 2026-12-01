@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Imperio Económico - Tycoon</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- BARRA SUPERIOR -->
+
+    <header class="barra-superior">
+
+        <div class="logo">
+            🏢 IMPERIO ECONÓMICO
+        </div>
+
+        <div class="recursos">
+
+            <div class="recurso">
+                <span>💰 DINERO</span>
+                <strong id="dinero">$100</strong>
+            </div>
+
+            <div class="recurso">
+                <span>📈 INGRESOS</span>
+                <strong id="ingresos">$0/s</strong>
+            </div>
+
+            <div class="recurso">
+                <span>⭐ NIVEL</span>
+                <strong id="nivel">1</strong>
+            </div>
+
+            <div class="recurso">
+                <span>📚 EXPERIENCIA</span>
+                <strong id="experiencia">0 / 100</strong>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ESTRUCTURA PRINCIPAL -->
+
+    <div class="contenedor">
+
+
+        <!-- MENÚ LATERAL -->
+
+        <aside class="menu">
+
+            <h3>GESTIÓN EMPRESARIAL</h3>
+
+            <button class="menu-boton activo" data-seccion="empresas">
+                🏢 Empresas
+            </button>
+
+            <button class="menu-boton" data-seccion="personal">
+                👷 Personal
+            </button>
+
+            <button class="menu-boton" data-seccion="mejoras">
+                ⬆️ Mejoras
+            </button>
+
+            <button class="menu-boton" data-seccion="finanzas">
+                📊 Finanzas
+            </button>
+
+            <button class="menu-boton" data-seccion="inversiones">
+                🏦 Inversiones
+            </button>
+            <button class="menu-boton" data-seccion="progresion">
+             🏆 Progresión
+            </button>
+            <button class="menu-boton" data-seccion="renacimiento">
+                  🔄 Renacimiento
+                 </button>
+
+
+            <!-- TRABAJO MANUAL -->
+
+            <div class="trabajo">
+
+                <h3>TRABAJO MANUAL</h3>
+
+                <p>
+                    Conseguí capital para comenzar
+                    a construir tu imperio.
+                </p>
+
+                <button id="trabajar">
+                    💵 TRABAJAR +$1
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- CONTENIDO PRINCIPAL -->
+
+        <main class="contenido">
+
+
+            <!-- EMPRESAS -->
+
+            <section id="seccion-empresas" class="panel-seccion">
+
+                <div class="titulo">
+
+                    <div>
+                        <h1>🏢 Mis empresas</h1>
+
+                        <p>
+                            Comprá negocios y expandí tu imperio económico.
+                        </p>
+                    </div>
+
+                    <span class="estado">
+                        🟢 Economía activa
+                    </span>
+
+                </div>
+
+                <section class="seccion-negocios">
+
+                    <h2>Negocios disponibles</h2>
+
+                    <p>
+                        Invertí tu capital para generar ingresos automáticos.
+                    </p>
+
+                    <div id="lista-negocios" class="lista-negocios"></div>
+
+                </section>
+
+            </section>
+
+
+            <!-- PERSONAL -->
+
+            <section id="seccion-personal" class="panel-seccion" hidden>
+
+                <div class="titulo">
+
+                    <div>
+                        <h1>👷 Gestión de personal</h1>
+
+                        <p>
+                            Contratá trabajadores y profesionales
+                            para mejorar la producción de tus empresas.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="seccion-personal">
+
+                    <h2>Mis trabajadores y gerentes</h2>
+
+                    <p>
+                        Administrá el personal de cada una de tus empresas.
+                    </p>
+
+                    <div id="lista-personal" class="lista-negocios"></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MEJORAS -->
+
+            <section id="seccion-mejoras" class="panel-seccion" hidden>
+
+                <div class="titulo">
+
+                    <div>
+                        <h1>⬆️ Mejoras empresariales</h1>
+
+                        <p>
+                            Invertí en tecnología, producción y administración.
+                        </p>
+                    </div>
+
+                </div>
+
+                <section class="seccion-mejoras">
+
+                    <h2>Mejoras generales</h2>
+
+                    <p>
+                        Aumentá la productividad de todo tu imperio.
+                    </p>
+
+                    <div id="lista-mejoras" class="lista-negocios"></div>
+
+                </section>
+
+            </section>
+
+
+            <!-- FINANZAS -->
+
+            <section id="seccion-finanzas" class="panel-seccion" hidden>
+
+                <div class="titulo">
+
+                    <div>
+                        <h1>📊 Finanzas</h1>
+
+                        <p>
+                            Controlá la situación económica de tu imperio.
+                        </p>
+                    </div>
+
+                </div>
+
+                <section class="panel-financiero">
+
+                    <div class="estadisticas-financieras">
+
+                        <div class="tarjeta-financiera">
+                            <span>💰 Capital disponible</span>
+                            <strong id="capital-panel">$100</strong>
+                        </div>
+
+                        <div class="tarjeta-financiera">
+                            <span>📈 Ingresos brutos</span>
+                            <strong id="ingresos-brutos">$0/s</strong>
+                        </div>
+
+                        <div class="tarjeta-financiera">
+                            <span>📉 Gastos operativos</span>
+                            <strong id="gastos-operativos">$0/s</strong>
+                        </div>
+
+                        <div class="tarjeta-financiera">
+                            <span>💵 Ganancia neta</span>
+                            <strong id="ganancia-neta">$0/s</strong>
+                        </div>
+
+                        <div class="tarjeta-financiera">
+                            <span>🏢 Negocios activos</span>
+                            <strong id="negocios-activos">0</strong>
+                        </div>
+
+                        <div class="tarjeta-financiera">
+                            <span>👥 Personal contratado</span>
+                            <strong id="personal-total">0</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- INVERSIONES -->
+
+           <!-- INVERSIONES -->
+
+<section id="seccion-inversiones" class="panel-seccion" hidden>
+
+    <div class="titulo">
+        <div>
+            <h1>📈 Bolsa de valores</h1>
+            <p>Analizá el mercado, comprá activos y administrá tu cartera.</p>
+        </div>
+
+        <span class="estado">🟢 Mercado abierto</span>
+    </div>
+
+    <!-- RESUMEN DE CARTERA -->
+
+    <div class="estadisticas-financieras mercado-resumen">
+
+        <div class="tarjeta-financiera">
+            <span>💰 Dinero disponible</span>
+            <strong id="mercado-dinero">$0</strong>
+        </div>
+
+        <div class="tarjeta-financiera">
+            <span>🏦 Capital invertido</span>
+            <strong id="mercado-capital">$0</strong>
+        </div>
+
+        <div class="tarjeta-financiera">
+            <span>📈 Ganancias acumuladas</span>
+            <strong id="mercado-ganancias">$0</strong>
+        </div>
+
+        <div class="tarjeta-financiera">
+            <span>💵 Rendimiento estimado</span>
+            <strong id="mercado-rendimiento">$0/s</strong>
+        </div>
+
+    </div>
+
+    <!-- MERCADO -->
+
+    <div class="mercado-contenedor">
+
+        <div class="mercado-encabezado">
+            <div>
+                <h2>📊 Mercado financiero</h2>
+                <p>Cotizaciones y oportunidades de inversión.</p>
+            </div>
+        </div>
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla-mercado">
+
+                <thead>
+                    <tr>
+                        <th>Activo</th>
+                        <th>Precio</th>
+                        <th>Variación</th>
+                        <th>Unidades</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabla-cotizaciones">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- GRÁFICO -->
+
+    <div class="mercado-contenedor">
+
+        <h2>📉 Evolución del mercado</h2>
+
+        <p>Seleccioná un activo para consultar su evolución.</p>
+
+        <select id="selector-grafico" class="selector-mercado">
+            <option value="0">🏦 Plazo fijo</option>
+            <option value="1">📈 Acciones</option>
+            <option value="2">🏢 Bienes raíces</option>
+            <option value="3">🪙 Fondo de inversión</option>
+            <option value="4">🌎 Fondo internacional</option>
+        </select>
+
+        <div class="grafico-contenedor">
+            <canvas id="grafico-mercado"></canvas>
+        </div>
+
+    </div>
+
+    <!-- MI CARTERA -->
+
+    <div class="mercado-contenedor">
+
+        <h2>💼 Mi cartera</h2>
+
+        <p>Administrá los activos que tenés adquiridos.</p>
+
+        <div id="cartera-inversiones">
+        </div>
+
+    </div>
+
+</section>
+            <!-- PROGRESIÓN EMPRESARIAL -->
+
+<section id="seccion-progresion" class="panel-seccion" hidden>
+
+    <div class="titulo">
+
+        <div>
+            <h1>🏆 Progresión empresarial</h1>
+
+            <p>
+                Superá desafíos, desbloqueá nuevas etapas
+                y construí tu imperio económico.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="tarjeta-financiera">
+
+        <h2 id="nombre-etapa">Primer emprendimiento</h2>
+
+        <p id="descripcion-etapa">
+            Construí tu primer negocio.
+        </p>
+
+        <div id="lista-etapas"></div>
+
+    </div>
+
+</section>
+<!-- RENACIMIENTO -->
+
+<section id="seccion-renacimiento" class="panel-seccion" hidden>
+
+    <div class="titulo">
+        <div>
+            <h1>🔄 Renacimiento</h1>
+            <p>Reiniciá tu imperio y obtené ventajas permanentes.</p>
+        </div>
+    </div>
+
+    <div class="tarjeta-financiera">
+
+        <h2>Tu progreso de renacimiento</h2>
+
+        <p>Renacimientos realizados:</p>
+        <h2 id="cantidad-renacimientos">0</h2>
+
+        <p>Bonificación permanente de ingresos:</p>
+        <h2 id="bonificacion-renacimiento">+0%</h2>
+
+        <p>Costo del próximo renacimiento:</p>
+        <h2 id="costo-renacimiento">$500.000</h2>
+
+        <p id="estado-renacimiento">
+            Todavía no podés renacer.
+        </p>
+
+        <button id="boton-renacimiento" disabled>
+            🔄 Renacer
+        </button>
+
+    </div>
+
+</section>
+
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

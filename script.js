@@ -455,16 +455,25 @@ document.querySelectorAll(".menu-boton[data-seccion]").forEach(boton => {
 
 function formatoDinero(valor) {
 
+    if (!Number.isFinite(valor)) return "$0";
+
+    if (valor >= 1000000000000) {
+        return "$" + (valor / 1000000000000).toFixed(2) + " T";
+    }
+
+    if (valor >= 1000000000) {
+        return "$" + (valor / 1000000000).toFixed(2) + " B";
+    }
+
+    if (valor >= 1000000) {
+        return "$" + (valor / 1000000).toFixed(2) + " M";
+    }
+
+    if (valor >= 1000) {
+        return "$" + (valor / 1000).toFixed(2) + " K";
+    }
+
     return "$" + Math.floor(valor).toLocaleString("es-AR");
-
-}
-
-function formatoDineroDetallado(valor) {
-
-    return "$" + valor.toLocaleString("es-AR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
 
 }
 
@@ -475,6 +484,8 @@ function formatoDineroDetallado(valor) {
 
 function ganarExperiencia(cantidad) {
 
+    if (!Number.isFinite(cantidad) || cantidad <= 0) return;
+
     experiencia += cantidad;
 
     while (experiencia >= experienciaNecesaria) {
@@ -484,37 +495,48 @@ function ganarExperiencia(cantidad) {
         nivel++;
 
         experienciaNecesaria = Math.floor(
-            experienciaNecesaria * 1.5
+            experienciaNecesaria * 1.35
         );
 
-        alert(
-            "¡SUBISTE DE NIVEL!\n\n" +
-            "Ahora sos nivel " + nivel
-        );
+        alert("¡Subiste al nivel " + nivel + "!");
 
     }
 
     actualizarNivel();
-    actualizarNegocios();
-    actualizarPersonal();
     actualizarProgresion();
 
 }
 
+function experienciaPorCompra(precio, factor = 1) {
+
+    if (!Number.isFinite(precio) || precio <= 0) return 0;
+
+    return Math.max(
+        1,
+        Math.floor(Math.log10(precio + 1) * 5 * factor)
+    );
+
+}
 
 function actualizarNivel() {
 
-    const elementoNivel = document.getElementById("nivel");
-    const elementoExperiencia = document.getElementById("experiencia");
+    const nivelElemento = document.getElementById("nivel");
+    const experienciaElemento = document.getElementById("experiencia");
+    const barra = document.getElementById("barra-experiencia");
 
-    if (elementoNivel) {
-        elementoNivel.textContent = nivel;
+    if (nivelElemento) {
+        nivelElemento.textContent = nivel;
     }
 
-    if (elementoExperiencia) {
+    if (experienciaElemento) {
+        experienciaElemento.textContent =
+            Math.floor(experiencia) + " / " + experienciaNecesaria;
+    }
 
-        elementoExperiencia.textContent =
-            experiencia + " / " + experienciaNecesaria;
+    if (barra) {
+
+        barra.style.width =
+            Math.min(100, (experiencia / experienciaNecesaria) * 100) + "%";
 
     }
 
@@ -537,499 +559,267 @@ function calcularMultiplicadorGeneral() {
 
     });
 
+    multiplicadorGeneral *= multiplicadorRenacimiento;
+
 }
 
 
 // ========================================
-// 13. CALCULAR PRODUCCIÓN Y SUELDOS
+// 13. LÍMITE DE EMPLEADOS
+// ========================================
+
+function obtenerLimiteEmpleados(negocio) {
+
+    if (!negocio) return 0;
+
+    const precio = negocio.precioInicial;
+
+    if (precio < 1000) return 5;
+    if (precio < 10000) return 10;
+    if (precio < 100000) return 20;
+    if (precio < 1000000) return 35;
+    if (precio < 10000000) return 50;
+    if (precio < 100000000) return 75;
+    if (precio < 1000000000) return 100;
+    if (precio < 10000000000) return 150;
+
+    return 250;
+
+}
+
+function contarEmpleados(negocio) {
+
+    if (!negocio || !Array.isArray(negocio.empleados)) return 0;
+
+    return negocio.empleados.reduce(
+        (total, cantidad) => total + cantidad,
+        0
+    );
+
+}
+
+
+// ========================================
+// 14. CALCULAR INGRESOS
 // ========================================
 
 function calcularIngresos() {
 
-    let ingresosBase = 0;
-    let sueldosTotales = 0;
+    ingresosPorSegundo = 0;
+    ingresosBrutosPorSegundo = 0;
+    gastosOperativosPorSegundo = 0;
 
     negocios.forEach(negocio => {
 
-        const bonificacionEmpleados = negocio.empleados.reduce(
-            (total, cantidad, indice) => {
+        if (negocio.cantidad <= 0) return;
 
-                return total +
-                    cantidad * tiposEmpleados[indice].bonificacion;
+        let ingreso = negocio.ingreso;
 
-            },
-            0
-        );
+        ingreso *= negocio.cantidad;
+        ingreso *= negocio.multiplicador;
+        ingreso *= multiplicadorGeneral;
 
-        const sueldoEmpleados = negocio.empleados.reduce(
-            (total, cantidad, indice) => {
+        let bonificacionEmpleados = 0;
 
-                return total +
-                    cantidad * tiposEmpleados[indice].sueldo;
+        negocio.empleados.forEach((cantidad, indice) => {
 
-            },
-            0
-        );
+            const empleado = tiposEmpleados[indice];
 
-        const gerente = tiposGerentes[negocio.gerente];
+            if (!empleado) return;
 
-        const bonificacionGerente = gerente
-            ? gerente.bonificacion
-            : 0;
+            bonificacionEmpleados +=
+                cantidad * empleado.bonificacion;
 
-        const sueldoGerente = gerente
-            ? gerente.sueldo
-            : 0;
+            gastosOperativosPorSegundo +=
+                cantidad * empleado.sueldo;
 
-        const produccion =
-            negocio.cantidad *
-            negocio.ingreso *
-            negocio.multiplicador *
-            (
-                1 +
-                bonificacionEmpleados +
-                bonificacionGerente
-            );
+        });
 
-        ingresosBase += produccion;
+        ingreso *= (1 + bonificacionEmpleados);
 
-        sueldosTotales += sueldoEmpleados + sueldoGerente;
+        if (negocio.gerente >= 0) {
 
-    });
+            const gerente = tiposGerentes[negocio.gerente];
 
-    ingresosBrutosPorSegundo =
-        ingresosBase *
-        multiplicadorGeneral *
-        multiplicadorRenacimiento;
+            if (gerente) {
 
-    gastosOperativosPorSegundo = sueldosTotales;
+                ingreso *= (1 + gerente.bonificacion);
 
-    ingresosPorSegundo =
-        ingresosBrutosPorSegundo -
-        gastosOperativosPorSegundo;
+                gastosOperativosPorSegundo += gerente.sueldo;
 
-}
+            }
 
-
-// ========================================
-// 14. PANEL FINANCIERO
-// ========================================
-
-function actualizarPanelFinanciero() {
-
-    const capital = document.getElementById("capital-panel");
-
-    if (capital) {
-        capital.textContent = formatoDinero(dinero);
-    }
-
-    const ingresosBrutos = document.getElementById("ingresos-brutos");
-
-    if (ingresosBrutos) {
-
-        ingresosBrutos.textContent =
-            formatoDineroDetallado(ingresosBrutosPorSegundo) + "/s";
-
-    }
-
-    const gastos = document.getElementById("gastos-operativos");
-
-    if (gastos) {
-
-        gastos.textContent =
-            formatoDineroDetallado(gastosOperativosPorSegundo) + "/s";
-
-    }
-
-    const ganancia = document.getElementById("ganancia-neta");
-
-    if (ganancia) {
-
-        ganancia.textContent =
-            formatoDineroDetallado(ingresosPorSegundo) + "/s";
-
-    }
-
-    const negociosActivos = document.getElementById("negocios-activos");
-
-    if (negociosActivos) {
-
-        negociosActivos.textContent = negocios.filter(
-            negocio => negocio.cantidad > 0
-        ).length;
-
-    }
-
-    let personalTotal = 0;
-
-    negocios.forEach(negocio => {
-
-        personalTotal += negocio.empleados.reduce(
-            (total, cantidad) => total + cantidad,
-            0
-        );
-
-        if (negocio.gerente !== -1) {
-            personalTotal++;
         }
 
+        ingresosBrutosPorSegundo += ingreso;
+
     });
 
-    const personal = document.getElementById("personal-total");
+    ingresosPorSegundo =
+        ingresosBrutosPorSegundo - gastosOperativosPorSegundo;
 
-    if (personal) {
-        personal.textContent = personalTotal;
+    if (ingresosPorSegundo < 0) {
+        ingresosPorSegundo = 0;
+    }
+
+    actualizarInterfazDinero();
+
+}
+
+
+// ========================================
+// 15. ACTUALIZAR DINERO EN PANTALLA
+// ========================================
+
+function actualizarInterfazDinero() {
+
+    const dineroElemento = document.getElementById("dinero");
+    const ingresosElemento = document.getElementById("ingresos-segundo");
+
+    if (dineroElemento) {
+        dineroElemento.textContent = formatoDinero(dinero);
+    }
+
+    if (ingresosElemento) {
+        ingresosElemento.textContent = formatoDinero(ingresosPorSegundo);
     }
 
 }
 
 
 // ========================================
-// 15. ESTADÍSTICAS
+// 16. ESTADÍSTICAS
 // ========================================
 
 function actualizarEstadisticas() {
 
-    const elementoDinero = document.getElementById("dinero");
-    const elementoIngresos = document.getElementById("ingresos");
+    actualizarInterfazDinero();
 
-    if (elementoDinero) {
-        elementoDinero.textContent = formatoDinero(dinero);
+    const acumulado = document.getElementById("dinero-acumulado");
+    const ingresosBrutos = document.getElementById("ingresos-brutos");
+    const gastos = document.getElementById("gastos-operativos");
+    const cantidadNegocios = document.getElementById("cantidad-negocios");
+
+    if (acumulado) {
+        acumulado.textContent = formatoDinero(dineroAcumulado);
     }
 
-    if (elementoIngresos) {
-
-        elementoIngresos.textContent =
-            formatoDinero(ingresosPorSegundo) + "/s";
-
+    if (ingresosBrutos) {
+        ingresosBrutos.textContent = formatoDinero(ingresosBrutosPorSegundo);
     }
 
-    actualizarPanelFinanciero();
+    if (gastos) {
+        gastos.textContent = formatoDinero(gastosOperativosPorSegundo);
+    }
+
+    if (cantidadNegocios) {
+
+        const total = negocios.reduce(
+            (suma, negocio) => suma + negocio.cantidad,
+            0
+        );
+
+        cantidadNegocios.textContent = total;
+
+    }
 
 }
 
 
 // ========================================
-// 16. SISTEMA DE PROGRESIÓN EMPRESARIAL
+// 17. PANEL FINANCIERO
 // ========================================
 
-function obtenerEtapaActual() {
+function actualizarFinanzas() {
 
-    return etapasEmpresariales[etapaActual - 1] || null;
+    const balance = document.getElementById("balance-financiero");
+    const ingresos = document.getElementById("finanzas-ingresos");
+    const gastos = document.getElementById("finanzas-gastos");
 
-}
+    if (balance) {
+        balance.textContent = formatoDinero(ingresosPorSegundo);
+    }
 
+    if (ingresos) {
+        ingresos.textContent = formatoDinero(ingresosBrutosPorSegundo);
+    }
 
-function comprobarObjetivosEtapa() {
-
-    const etapa = obtenerEtapaActual();
-
-    if (!etapa) return false;
-
-    const negocio = negocios[etapa.negocio];
-
-    const tieneNegocio = negocio && negocio.cantidad >= 1;
-
-    const tieneNivel = nivel >= etapa.nivelNecesario;
-
-    const tieneDinero = dinero >= etapa.dineroNecesario;
-
-    return tieneNegocio && tieneNivel && tieneDinero;
+    if (gastos) {
+        gastos.textContent = formatoDinero(gastosOperativosPorSegundo);
+    }
 
 }
 
+
+// ========================================
+// 18. ACTUALIZAR PROGRESIÓN
+// ========================================
 
 function actualizarProgresion() {
 
-    const seccion = document.getElementById("seccion-progresion");
+    const contenedor = document.getElementById("lista-progresion");
 
-    if (!seccion) return;
+    if (!contenedor) return;
 
-    let contenedor = document.getElementById("contenido-progresion");
+    contenedor.innerHTML = "";
 
-    if (!contenedor) {
+    etapasEmpresariales.forEach((etapa, indice) => {
 
-        contenedor = document.createElement("div");
+        const completada = etapaActual > indice + 1;
 
-        contenedor.id = "contenido-progresion";
+        const actual = etapaActual === indice + 1;
 
-        seccion.appendChild(contenedor);
+        const bloque = document.createElement("div");
 
-    }
+        bloque.className = "tarjeta-progresion";
 
-    const etapa = obtenerEtapaActual();
-
-    if (!etapa) {
-
-        contenedor.innerHTML = `
-
-            <div class="tarjeta-progresion">
-
-                <h2>🏆 ¡IMPERIO COMPLETADO!</h2>
-
-                <p>Completaste todas las etapas empresariales.</p>
-
-                <p>Tu empresa se convirtió en una de las mayores corporaciones del mundo.</p>
-
-            </div>
-
+        bloque.innerHTML = `
+            <h3>${etapa.nombre}</h3>
+            <p>${etapa.descripcion}</p>
+            <p>Nivel necesario: ${etapa.nivelNecesario}</p>
+            <p>Dinero necesario: ${formatoDinero(etapa.dineroNecesario)}</p>
+            <p>Recompensa: ${formatoDinero(etapa.recompensa)}</p>
+            <strong>
+                ${completada ? "✅ Completada" : actual ? "⭐ Etapa actual" : "🔒 Bloqueada"}
+            </strong>
         `;
 
-        return;
+        contenedor.appendChild(bloque);
 
-    }
+    });
 
-    const negocio = negocios[etapa.negocio];
-
-    const tieneNegocio = negocio.cantidad >= 1;
-    const tieneNivel = nivel >= etapa.nivelNecesario;
-    const tieneDinero = dinero >= etapa.dineroNecesario;
-
-    const completada = comprobarObjetivosEtapa();
-
-    contenedor.innerHTML = `
-
-        <div class="tarjeta-progresion">
-
-            <h2>🏢 ETAPA ${etapaActual} DE ${etapasEmpresariales.length}</h2>
-
-            <h3>${etapa.nombre}</h3>
-
-            <p>${etapa.descripcion}</p>
-
-            <hr>
-
-            <h3>📋 Objetivos empresariales</h3>
-
-            <p>
-                ${tieneNegocio ? "✅" : "🔒"}
-                Comprar al menos una unidad de ${negocio.nombre}
-            </p>
-
-            <p>
-                ${tieneNivel ? "✅" : "🔒"}
-                Alcanzar el nivel ${etapa.nivelNecesario}
-                (Actual: ${nivel})
-            </p>
-
-            <p>
-                ${tieneDinero ? "✅" : "🔒"}
-                Tener ${formatoDinero(etapa.dineroNecesario)}
-            </p>
-
-            <hr>
-
-            <h3>🎁 Recompensa</h3>
-
-            <p>${formatoDinero(etapa.recompensa)}</p>
-
-            <button
-                id="boton-reclamar-etapa"
-                ${completada ? "" : "disabled"}
-            >
-
-                ${
-                    completada
-                    ? "RECLAMAR RECOMPENSA"
-                    : "OBJETIVOS INCOMPLETOS"
-                }
-
-            </button>
-
-        </div>
-
-    `;
-
-    const boton = document.getElementById("boton-reclamar-etapa");
-
-    if (boton) {
-
-        boton.addEventListener("click", reclamarEtapa);
-
-    }
-
-}
-
-
-function reclamarEtapa() {
-
-    if (!comprobarObjetivosEtapa()) {
-
-        alert("Todavía no cumpliste todos los objetivos.");
-
-        return;
-
-    }
-
-    const etapa = obtenerEtapaActual();
+    const etapa = etapasEmpresariales[etapaActual - 1];
 
     if (!etapa) return;
 
-    dinero += etapa.recompensa;
+    const negocio = negocios[etapa.negocio];
 
-    dineroAcumulado += etapa.recompensa;
+    if (
+        nivel >= etapa.nivelNecesario &&
+        dineroAcumulado >= etapa.dineroNecesario &&
+        negocio &&
+        negocio.cantidad > 0
+    ) {
 
-    const nombreEtapa = etapa.nombre;
-    const recompensa = etapa.recompensa;
+        etapaActual++;
 
-    etapaActual++;
+        dinero += etapa.recompensa;
+        dineroAcumulado += etapa.recompensa;
 
-    actualizarEstadisticas();
-    actualizarProgresion();
-    actualizarRenacimiento();
+        alert(
+            "¡Nueva etapa desbloqueada!\n\n" +
+            etapa.nombre +
+            "\n\nRecompensa: " +
+            formatoDinero(etapa.recompensa)
+        );
 
-    guardarPartida();
+        actualizarInterfazDinero();
 
-    alert(
-        "¡ETAPA COMPLETADA!\n\n" +
-        nombreEtapa + "\n\n" +
-        "Recompensa: " + formatoDinero(recompensa)
-    );
+        guardarPartida();
 
-}
-
-
-// ========================================
-// 17. PANEL DE RENACIMIENTO
-// ========================================
-
-function actualizarRenacimiento() {
-
-    const cantidad = document.getElementById("cantidad-renacimientos");
-    const bonificacionElemento = document.getElementById("bonificacion-renacimiento");
-    const costoElemento = document.getElementById("costo-renacimiento");
-    const estado = document.getElementById("estado-renacimiento");
-    const boton = document.getElementById("boton-renacimiento");
-
-    if (!cantidad || !bonificacionElemento || !costoElemento || !estado || !boton) {
-        return;
-    }
-
-    const costo =
-        costoBaseRenacimiento * Math.pow(2, renacimientos);
-
-    const bonificacion = renacimientos * 25;
-
-    cantidad.textContent = renacimientos;
-
-    bonificacionElemento.textContent =
-        "+" + bonificacion + "%";
-
-    costoElemento.textContent =
-        formatoDinero(costo);
-
-    if (dinero >= costo) {
-
-        estado.textContent =
-            "¡Ya podés realizar un renacimiento!";
-
-        boton.disabled = false;
-
-    } else {
-
-        estado.textContent =
-            "Necesitás " +
-            formatoDinero(costo - dinero) +
-            " más para renacer.";
-
-        boton.disabled = true;
+        actualizarProgresion();
 
     }
-
-}
-
-
-// ========================================
-// 18. REALIZAR RENACIMIENTO
-// ========================================
-
-function realizarRenacimiento() {
-
-    const costo =
-        costoBaseRenacimiento * Math.pow(2, renacimientos);
-
-    if (dinero < costo) {
-
-        alert("No tenés suficiente dinero para renacer.");
-
-        return;
-
-    }
-
-    const confirmar = confirm(
-
-        "¿Estás seguro de que querés renacer?\n\n" +
-
-        "Perderás tus negocios, empleados, mejoras, niveles y etapas.\n\n" +
-
-        "Recibirás un 25% permanente de ingresos adicionales."
-
-    );
-
-    if (!confirmar) return;
-
-    renacimientos++;
-
-    multiplicadorRenacimiento =
-        1 + (renacimientos * 0.25);
-
-    dinero = 100;
-    dineroAcumulado = 100;
-
-    nivel = 1;
-    experiencia = 0;
-    experienciaNecesaria = 100;
-
-    etapaActual = 1;
-
-    negocios.forEach(negocio => {
-
-        negocio.precio = negocio.precioInicial;
-
-        negocio.cantidad = 0;
-
-        negocio.multiplicador = 1;
-
-        negocio.mejoraComprada = false;
-
-        negocio.empleados = [0, 0, 0, 0];
-
-        negocio.gerente = -1;
-
-    });
-
-    mejorasGenerales.forEach(mejora => {
-
-        mejora.comprada = false;
-
-    });
-
-    calcularMultiplicadorGeneral();
-
-    calcularIngresos();
-
-    actualizarNivel();
-    actualizarNegocios();
-    actualizarPersonal();
-    actualizarMejorasGenerales();
-    actualizarEstadisticas();
-    actualizarProgresion();
-    actualizarRenacimiento();
-
-    guardarPartida();
-
-    alert(
-
-        "¡RENACIMIENTO COMPLETADO!\n\n" +
-
-        "Renacimientos: " + renacimientos + "\n" +
-
-        "Bonificación permanente: +" +
-        (renacimientos * 25) + "%\n\n" +
-
-        "¡Tu nuevo imperio comienza ahora!"
-
-    );
 
 }
 
@@ -1044,14 +834,13 @@ function guardarPartida() {
 
         dinero,
         dineroAcumulado,
-        fechaGuardado: Date.now(),
-
         nivel,
         experiencia,
         experienciaNecesaria,
-
         renacimientos,
         etapaActual,
+
+        fechaGuardado: Date.now(),
 
         negocios: negocios.map(negocio => ({
 
@@ -1245,54 +1034,147 @@ if (botonTrabajar) {
 
 
 // ========================================
-// 22. COMPRAR NEGOCIOS
+// 22. COMPRAR NEGOCIOS (COMPRA MÚLTIPLE)
 // ========================================
+
+// Cantidad seleccionada: 1, 10, 100 o "max".
+let cantidadCompra = 1;
+
+function calcularCostoCompra(indice, cantidad) {
+
+    const negocio = negocios[indice];
+    if (!negocio || cantidad <= 0) return 0;
+
+    let precio = negocio.precio;
+    let total = 0;
+
+    for (let i = 0; i < cantidad; i++) {
+        total += precio;
+        precio = Math.floor(precio * 1.15);
+    }
+
+    return total;
+}
+
+function calcularCantidadMaxima(indice) {
+
+    const negocio = negocios[indice];
+    if (!negocio || dinero < negocio.precio) return 0;
+
+    let saldo = dinero;
+    let precio = negocio.precio;
+    let cantidad = 0;
+
+    // Límite de seguridad para evitar ciclos excesivamente largos.
+    while (saldo >= precio && cantidad < 10000) {
+        saldo -= precio;
+        cantidad++;
+        precio = Math.floor(precio * 1.15);
+    }
+
+    return cantidad;
+}
 
 function comprarNegocio(indice) {
 
     const negocio = negocios[indice];
-
     if (!negocio) return;
 
     if (nivel < negocio.nivelNecesario) {
-
-        alert(
-            "Necesitás alcanzar el nivel " +
-            negocio.nivelNecesario
-        );
-
+        alert("Necesitás alcanzar el nivel " + negocio.nivelNecesario);
         return;
-
     }
 
-    if (dinero < negocio.precio) {
+    const cantidadSolicitada = cantidadCompra === "max"
+        ? calcularCantidadMaxima(indice)
+        : Math.max(1, Number(cantidadCompra) || 1);
 
+    if (cantidadSolicitada <= 0) {
+        alert("No tenés suficiente dinero para comprar este negocio.");
+        return;
+    }
+
+    let saldoDisponible = dinero;
+    let precioActual = negocio.precio;
+    let cantidadReal = 0;
+    let costoTotal = 0;
+    let experienciaTotal = 0;
+
+    while (cantidadReal < cantidadSolicitada && saldoDisponible >= precioActual) {
+        costoTotal += precioActual;
+        saldoDisponible -= precioActual;
+        experienciaTotal += experienciaPorCompra(precioActual);
+        precioActual = Math.floor(precioActual * 1.15);
+        cantidadReal++;
+    }
+
+    if (cantidadReal === 0) {
         alert("No tenés suficiente dinero.");
-
         return;
-
     }
 
-    dinero -= negocio.precio;
+    dinero -= costoTotal;
+    negocio.cantidad += cantidadReal;
+    negocio.precio = precioActual;
 
-    negocio.cantidad++;
-
-    negocio.precio = Math.floor(
-        negocio.precio * 1.15
-    );
-
-    ganarExperiencia(25);
-
+    ganarExperiencia(experienciaTotal);
     calcularIngresos();
-
     actualizarNegocios();
     actualizarPersonal();
     actualizarEstadisticas();
     actualizarRenacimiento();
     actualizarProgresion();
-
     guardarPartida();
+}
 
+// Crea los controles aunque el HTML no tenga el selector escrito.
+function iniciarSelectorCompras() {
+
+    const lista = document.getElementById("lista-negocios");
+    if (!lista || !lista.parentElement) return;
+
+    let selector = document.querySelector(".selector-compras");
+
+    if (!selector) {
+        selector = document.createElement("div");
+        selector.className = "selector-compras";
+        selector.innerHTML = `
+            <span>UNIDADES POR COMPRA:</span>
+            <button type="button" class="boton-cantidad activo" data-cantidad="1">x1</button>
+            <button type="button" class="boton-cantidad" data-cantidad="10">x10</button>
+            <button type="button" class="boton-cantidad" data-cantidad="100">x100</button>
+            <button type="button" class="boton-cantidad" data-cantidad="max">MÁXIMO</button>
+        `;
+        lista.parentElement.insertBefore(selector, lista);
+    }
+
+    // Estilos propios para que los botones no dependan de style.css.
+    selector.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;padding:14px;background:#172033;border:1px solid #b88a35;border-radius:10px;color:#f5c76b;";
+
+    selector.querySelectorAll(".boton-cantidad").forEach(boton => {
+        const seleccionado = boton.dataset.cantidad === String(cantidadCompra);
+        boton.style.cssText = seleccionado
+            ? "padding:9px 14px;border:1px solid #b88a35;border-radius:7px;background:#b88a35;color:#111827;cursor:pointer;font-weight:bold;"
+            : "padding:9px 14px;border:1px solid #b88a35;border-radius:7px;background:#263449;color:#fff;cursor:pointer;font-weight:bold;";
+
+        if (boton.dataset.conectado === "si") return;
+        boton.dataset.conectado = "si";
+
+        boton.addEventListener("click", () => {
+            const valor = boton.dataset.cantidad;
+            cantidadCompra = valor === "max" ? "max" : Number(valor);
+
+            selector.querySelectorAll(".boton-cantidad").forEach(b => {
+                b.classList.remove("activo");
+                b.style.background = "#263449";
+                b.style.color = "#fff";
+            });
+
+            boton.classList.add("activo");
+            boton.style.background = "#b88a35";
+            boton.style.color = "#111827";
+        });
+    });
 }
 
 
@@ -1336,7 +1218,7 @@ function comprarMejora(indice) {
 
     negocio.mejoraComprada = true;
 
-    ganarExperiencia(50);
+    ganarExperiencia(experienciaPorCompra(negocio.mejora.precio, 0.5));
 
     calcularIngresos();
 
@@ -1369,6 +1251,20 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 
     }
 
+    const empleadosActuales = contarEmpleados(negocio);
+    const limiteEmpleados = obtenerLimiteEmpleados(negocio);
+
+    if (empleadosActuales >= limiteEmpleados) {
+
+        alert(
+            "Alcanzaste el límite de empleados para este negocio: " +
+            limiteEmpleados
+        );
+
+        return;
+
+    }
+
     if (dinero < empleado.precio) {
 
         alert("No tenés suficiente dinero.");
@@ -1381,11 +1277,13 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 
     negocio.empleados[indiceEmpleado]++;
 
+    ganarExperiencia(experienciaPorCompra(empleado.precio, 0.4));
+
     calcularIngresos();
 
     actualizarPersonal();
+    actualizarNegocios();
     actualizarEstadisticas();
-    actualizarRenacimiento();
 
     guardarPartida();
 
@@ -1412,12 +1310,9 @@ function contratarGerente(indiceNegocio, indiceGerente) {
 
     }
 
-    if (
-        negocio.gerente !== -1 &&
-        indiceGerente <= negocio.gerente
-    ) {
+    if (negocio.gerente >= 0) {
 
-        alert("Ya tenés un gerente de esa categoría o superior.");
+        alert("Este negocio ya tiene un gerente.");
 
         return;
 
@@ -1435,11 +1330,13 @@ function contratarGerente(indiceNegocio, indiceGerente) {
 
     negocio.gerente = indiceGerente;
 
+    ganarExperiencia(experienciaPorCompra(gerente.precio, 0.6));
+
     calcularIngresos();
 
     actualizarPersonal();
+    actualizarNegocios();
     actualizarEstadisticas();
-    actualizarRenacimiento();
 
     guardarPartida();
 
@@ -1452,46 +1349,21 @@ function contratarGerente(indiceNegocio, indiceGerente) {
 
 function actualizarNegocios() {
 
-    const lista = document.getElementById("lista-negocios");
+    const contenedor = document.getElementById("lista-negocios");
 
-    if (!lista) return;
+    if (!contenedor) return;
 
-    lista.innerHTML = "";
+    iniciarSelectorCompras();
+
+    contenedor.innerHTML = "";
 
     negocios.forEach((negocio, indice) => {
 
+        const desbloqueado = nivel >= negocio.nivelNecesario;
+
         const tarjeta = document.createElement("div");
 
-        const desbloqueado =
-            nivel >= negocio.nivelNecesario;
-
-        const bonificacionEmpleados = negocio.empleados.reduce(
-            (total, cantidad, i) => {
-
-                return total +
-                    cantidad * tiposEmpleados[i].bonificacion;
-
-            },
-            0
-        );
-
-        const gerenteActual = tiposGerentes[negocio.gerente];
-
-        const bonificacionGerente = gerenteActual
-            ? gerenteActual.bonificacion
-            : 0;
-
-        const produccion =
-            negocio.ingreso *
-            negocio.cantidad *
-            negocio.multiplicador *
-            (
-                1 +
-                bonificacionEmpleados +
-                bonificacionGerente
-            ) *
-            multiplicadorGeneral *
-            multiplicadorRenacimiento;
+        tarjeta.className = "tarjeta-negocio";
 
         tarjeta.innerHTML = `
 
@@ -1499,68 +1371,220 @@ function actualizarNegocios() {
 
             <p>${negocio.descripcion}</p>
 
-            <p>Unidades: ${negocio.cantidad}</p>
-
-            <p>
-                Producción total:
-                ${formatoDinero(produccion)}/s
-            </p>
-
             <p>Precio: ${formatoDinero(negocio.precio)}</p>
 
-            <p>⭐ Nivel necesario: ${negocio.nivelNecesario}</p>
+            <p>Ingresos por unidad: ${formatoDinero(negocio.ingreso)}</p>
 
-            <button class="comprar" ${!desbloqueado ? "disabled" : ""}>
-                ${
-                    desbloqueado
-                    ? "COMPRAR NEGOCIO"
-                    : "🔒 DESBLOQUEAR EN NIVEL " + negocio.nivelNecesario
-                }
-            </button>
+            <p>Unidades compradas: ${negocio.cantidad}</p>
 
-            <hr style="margin:15px 0; opacity:0.2;">
+            <p>Nivel necesario: ${negocio.nivelNecesario}</p>
 
-            <h4>⬆️ Mejora empresarial</h4>
+            <p>Empleados: ${contarEmpleados(negocio)} / ${obtenerLimiteEmpleados(negocio)}</p>
 
-            <p>${negocio.mejora.nombre}</p>
+            ${
+                desbloqueado
+                ? `
+                    <button class="boton-comprar" data-indice="${indice}">
+                        Comprar
+                    </button>
+                `
+                : `
+                    <p>🔒 Desbloqueado en nivel ${negocio.nivelNecesario}</p>
+                `
+            }
 
-            <p>
-                Multiplicador: x${negocio.mejora.multiplicador}
-            </p>
-
-            <p>
-                Precio: ${formatoDinero(negocio.mejora.precio)}
-            </p>
-
-            <button class="mejorar" ${negocio.mejoraComprada ? "disabled" : ""}>
+            <button
+                class="boton-mejora"
+                data-indice="${indice}"
+                ${negocio.cantidad === 0 || negocio.mejoraComprada ? "disabled" : ""}
+            >
                 ${
                     negocio.mejoraComprada
-                    ? "MEJORA COMPRADA"
-                    : "COMPRAR MEJORA"
+                    ? "Mejora comprada"
+                    : "Mejora: " + negocio.mejora.nombre + " (" + formatoDinero(negocio.mejora.precio) + ")"
                 }
             </button>
 
         `;
 
-        tarjeta.querySelector(".comprar").addEventListener(
-            "click",
-            () => comprarNegocio(indice)
-        );
+        contenedor.appendChild(tarjeta);
 
-        tarjeta.querySelector(".mejorar").addEventListener(
-            "click",
-            () => comprarMejora(indice)
-        );
+    });
 
-        lista.appendChild(tarjeta);
+    contenedor.querySelectorAll(".boton-comprar").forEach(boton => {
 
+        boton.addEventListener("click", () => {
+
+            comprarNegocio(Number(boton.dataset.indice));
+
+        });
+
+    });
+
+    contenedor.querySelectorAll(".boton-mejora").forEach(boton => {
+
+        boton.addEventListener("click", () => {
+
+            comprarMejora(Number(boton.dataset.indice));
+
+        });
+
+    });
+
+}
+// ========================================
+// 27. FUNCIONES AUXILIARES
+// ========================================
+
+function formatoDineroDetallado(valor) {
+
+    if (!Number.isFinite(valor)) return "$0";
+
+    return "$" + valor.toLocaleString("es-AR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
     });
 
 }
 
 
 // ========================================
-// 27. MOSTRAR PERSONAL
+// 28. SISTEMA DE RENACIMIENTO
+// ========================================
+
+function obtenerCostoRenacimiento() {
+
+    return Math.floor(
+        costoBaseRenacimiento * Math.pow(1.8, renacimientos)
+    );
+
+}
+
+function actualizarRenacimiento() {
+
+    const costo = obtenerCostoRenacimiento();
+
+    const dineroNecesario =
+        document.getElementById("dinero-renacimiento");
+
+    const multiplicador =
+        document.getElementById("multiplicador-renacimiento");
+
+    const cantidad =
+        document.getElementById("cantidad-renacimientos");
+
+    const boton =
+        document.getElementById("boton-renacimiento");
+
+    if (dineroNecesario) {
+        dineroNecesario.textContent = formatoDinero(costo);
+    }
+
+    if (multiplicador) {
+        multiplicador.textContent =
+            "x" + multiplicadorRenacimiento.toFixed(2);
+    }
+
+    if (cantidad) {
+        cantidad.textContent = renacimientos;
+    }
+
+    if (boton) {
+        boton.disabled = dinero < costo;
+    }
+
+}
+
+function realizarRenacimiento() {
+
+    const costo = obtenerCostoRenacimiento();
+
+    if (dinero < costo) {
+
+        alert("Todavía no tenés suficiente dinero para renacer.");
+
+        return;
+
+    }
+
+    const confirmar = confirm(
+        "¿Estás seguro de realizar el renacimiento?\n\n" +
+        "Vas a perder tu dinero, negocios, empleados y mejoras.\n\n" +
+        "A cambio, recibirás un multiplicador permanente del 25%."
+    );
+
+    if (!confirmar) return;
+
+    renacimientos++;
+
+    multiplicadorRenacimiento =
+        1 + (renacimientos * 0.25);
+
+    // Reiniciar dinero y progresión.
+
+    dinero = 100;
+    dineroAcumulado = 100;
+
+    nivel = 1;
+    experiencia = 0;
+    experienciaNecesaria = 100;
+
+    etapaActual = 1;
+
+    // Reiniciar negocios.
+
+    negocios.forEach(negocio => {
+
+        negocio.precio = negocio.precioInicial;
+
+        negocio.cantidad = 0;
+
+        negocio.multiplicador = 1;
+
+        negocio.mejoraComprada = false;
+
+        negocio.empleados = [0, 0, 0, 0];
+
+        negocio.gerente = -1;
+
+    });
+
+    // Reiniciar mejoras generales.
+
+    mejorasGenerales.forEach(mejora => {
+
+        mejora.comprada = false;
+
+    });
+
+    // Mantener el beneficio permanente.
+
+    calcularMultiplicadorGeneral();
+
+    calcularIngresos();
+
+    actualizarEstadisticas();
+    actualizarNivel();
+    actualizarNegocios();
+    actualizarPersonal();
+    actualizarMejorasGenerales();
+    actualizarRenacimiento();
+    actualizarProgresion();
+
+    guardarPartida();
+
+    alert(
+        "¡Renacimiento completado!\n\n" +
+        "Renacimientos: " + renacimientos + "\n" +
+        "Nuevo multiplicador: x" +
+        multiplicadorRenacimiento.toFixed(2)
+    );
+
+}
+
+
+// ========================================
+// 29. MOSTRAR PERSONAL
 // ========================================
 
 function actualizarPersonal() {
@@ -1575,16 +1599,14 @@ function actualizarPersonal() {
 
         const tarjeta = document.createElement("div");
 
+        tarjeta.className = "tarjeta-personal";
+
         if (negocio.cantidad === 0) {
 
             tarjeta.innerHTML = `
-
                 <h3>${negocio.nombre}</h3>
-
                 <p>🔒 Primero necesitás comprar este negocio.</p>
-
                 <p>Nivel necesario: ${negocio.nivelNecesario}</p>
-
             `;
 
             lista.appendChild(tarjeta);
@@ -1595,6 +1617,10 @@ function actualizarPersonal() {
 
         const gerenteActual = tiposGerentes[negocio.gerente];
 
+        const empleadosActuales = contarEmpleados(negocio);
+
+        const limite = obtenerLimiteEmpleados(negocio);
+
         tarjeta.innerHTML = `
 
             <h3>${negocio.nombre}</h3>
@@ -1604,6 +1630,16 @@ function actualizarPersonal() {
             <hr>
 
             <h4>👷 Empleados</h4>
+
+            <p>
+                Personal contratado:
+                ${empleadosActuales} / ${limite}
+            </p>
+
+            <p>
+                La capacidad aumenta al comprar más unidades
+                de este negocio.
+            </p>
 
             <div class="empleados">
 
@@ -1633,8 +1669,11 @@ function actualizarPersonal() {
                         <button
                             class="contratar"
                             data-empleado="${i}"
+                            ${empleadosActuales >= limite ? "disabled" : ""}
                         >
-                            CONTRATAR
+                            ${empleadosActuales >= limite
+                                ? "LÍMITE ALCANZADO"
+                                : "CONTRATAR"}
                         </button>
 
                     </div>
@@ -1675,9 +1714,6 @@ function actualizarPersonal() {
 
                     const categoriaSuperada = negocio.gerente > i;
 
-                    const noDisponible =
-                        contratado || categoriaSuperada;
-
                     return `
 
                         <div class="gerente">
@@ -1702,9 +1738,8 @@ function actualizarPersonal() {
                             <button
                                 class="contratar-gerente"
                                 data-gerente="${i}"
-                                ${noDisponible ? "disabled" : ""}
+                                ${contratado || categoriaSuperada ? "disabled" : ""}
                             >
-
                                 ${
                                     contratado
                                     ? "GERENTE ACTUAL"
@@ -1712,7 +1747,6 @@ function actualizarPersonal() {
                                     ? "CATEGORÍA SUPERADA"
                                     : "CONTRATAR GERENTE"
                                 }
-
                             </button>
 
                         </div>
@@ -1729,9 +1763,10 @@ function actualizarPersonal() {
 
             boton.addEventListener("click", () => {
 
-                const empleado = Number(boton.dataset.empleado);
-
-                contratarEmpleado(indiceNegocio, empleado);
+                contratarEmpleado(
+                    indiceNegocio,
+                    Number(boton.dataset.empleado)
+                );
 
             });
 
@@ -1741,9 +1776,10 @@ function actualizarPersonal() {
 
             boton.addEventListener("click", () => {
 
-                const gerente = Number(boton.dataset.gerente);
-
-                contratarGerente(indiceNegocio, gerente);
+                contratarGerente(
+                    indiceNegocio,
+                    Number(boton.dataset.gerente)
+                );
 
             });
 
@@ -1757,7 +1793,7 @@ function actualizarPersonal() {
 
 
 // ========================================
-// 28. COMPRAR MEJORAS GENERALES
+// 30. COMPRAR MEJORAS GENERALES
 // ========================================
 
 function comprarMejoraGeneral(indice) {
@@ -1778,6 +1814,10 @@ function comprarMejoraGeneral(indice) {
 
     mejora.comprada = true;
 
+    ganarExperiencia(
+        experienciaPorCompra(mejora.precio, 0.5)
+    );
+
     calcularMultiplicadorGeneral();
 
     calcularIngresos();
@@ -1793,7 +1833,7 @@ function comprarMejoraGeneral(indice) {
 
 
 // ========================================
-// 29. MOSTRAR MEJORAS GENERALES
+// 31. MOSTRAR MEJORAS GENERALES
 // ========================================
 
 function actualizarMejorasGenerales() {
@@ -1807,6 +1847,8 @@ function actualizarMejorasGenerales() {
     mejorasGenerales.forEach((mejora, indice) => {
 
         const tarjeta = document.createElement("div");
+
+        tarjeta.className = "tarjeta-mejora";
 
         tarjeta.innerHTML = `
 
@@ -1841,83 +1883,8 @@ function actualizarMejorasGenerales() {
 
 
 // ========================================
-// 30. CONECTAR BOTÓN DE RENACIMIENTO
+// 32. SISTEMA DE INVERSIONES
 // ========================================
-
-const botonRenacimiento =
-    document.getElementById("boton-renacimiento");
-
-if (botonRenacimiento) {
-
-    botonRenacimiento.addEventListener(
-        "click",
-        realizarRenacimiento
-    );
-
-}
-
-
-// ========================================
-// 31. PRODUCCIÓN AUTOMÁTICA
-// ========================================
-
-setInterval(() => {
-
-    dinero += ingresosPorSegundo;
-
-    dineroAcumulado += Math.max(0, ingresosPorSegundo);
-
-    actualizarEstadisticas();
-
-    actualizarRenacimiento();
-
-    actualizarProgresion();
-
-    guardarPartida();
-
-}, 1000);
-
-
-// ========================================
-// 32. INICIAR JUEGO
-// ========================================
-
-cargarPartida();
-
-calcularMultiplicadorGeneral();
-
-calcularIngresos();
-
-actualizarEstadisticas();
-
-actualizarNivel();
-
-actualizarNegocios();
-
-actualizarPersonal();
-
-actualizarMejorasGenerales();
-
-actualizarRenacimiento();
-
-actualizarProgresion();
-
-mostrarSeccion("empresas");
-
-guardarPartida();
-// ==================================================
-// SISTEMA DE INVERSIONES
-// ==================================================
-
-// ==================================================
-// IMPERIO ECONÓMICO
-// NUEVO MERCADO BURSÁTIL
-// ==================================================
-
-
-// ==================================================
-// 1. ACTIVOS DEL MERCADO
-// ==================================================
 
 let inversiones = [
 
@@ -2004,19 +1971,18 @@ let inversiones = [
 ];
 
 
-// ==================================================
-// 2. ESTADÍSTICAS DEL MERCADO
-// ==================================================
+// ========================================
+// 33. ESTADÍSTICAS DEL MERCADO
+// ========================================
 
 let gananciasInversiones = 0;
 let gananciasRealizadas = 0;
-
 let operacionesMercado = 0;
 
 
-// ==================================================
-// 3. FORMATO DE PORCENTAJES
-// ==================================================
+// ========================================
+// 34. FORMATO DE PORCENTAJES
+// ========================================
 
 function formatoPorcentaje(valor) {
 
@@ -2027,9 +1993,9 @@ function formatoPorcentaje(valor) {
 }
 
 
-// ==================================================
-// 4. COMPRAR ACTIVOS
-// ==================================================
+// ========================================
+// 35. COMPRAR ACTIVOS
+// ========================================
 
 function comprarInversion(indice) {
 
@@ -2058,16 +2024,16 @@ function comprarInversion(indice) {
 
     }
 
-    // Descontar dinero
-
     dinero -= precioCompra;
-
-    // Calcular costo promedio
 
     const capitalAnterior =
         inversion.cantidad * inversion.costoPromedio;
 
     inversion.cantidad++;
+
+    ganarExperiencia(
+        experienciaPorCompra(precioCompra, 0.25)
+    );
 
     inversion.costoPromedio =
         (capitalAnterior + precioCompra) /
@@ -2078,15 +2044,14 @@ function comprarInversion(indice) {
     actualizarTodoMercado();
 
     guardarInversiones();
-
     guardarPartida();
 
 }
 
 
-// ==================================================
-// 5. VENDER ACTIVOS
-// ==================================================
+// ========================================
+// 36. VENDER ACTIVOS
+// ========================================
 
 function venderInversion(indice) {
 
@@ -2096,14 +2061,10 @@ function venderInversion(indice) {
 
     const precioVenta = inversion.precio;
 
-    // Ganancia o pérdida de la operación
-
     const resultado =
         precioVenta - inversion.costoPromedio;
 
     gananciasRealizadas += resultado;
-
-    // Acreditar dinero
 
     dinero += precioVenta;
 
@@ -2118,15 +2079,14 @@ function venderInversion(indice) {
     actualizarTodoMercado();
 
     guardarInversiones();
-
     guardarPartida();
 
 }
 
 
-// ==================================================
-// 6. ACTUALIZAR COTIZACIONES
-// ==================================================
+// ========================================
+// 37. ACTUALIZAR COTIZACIONES
+// ========================================
 
 function actualizarCotizaciones() {
 
@@ -2134,39 +2094,25 @@ function actualizarCotizaciones() {
 
         const precioAnterior = inversion.precio;
 
-        // Fluctuación aleatoria
-
         const movimiento =
             (Math.random() * 2 - 1) *
             inversion.volatilidad;
 
-        // Actualizar precio
-
         inversion.precio *= (1 + movimiento);
-
-        // Evitar que el activo pierda casi todo su valor
 
         inversion.precio = Math.max(
             inversion.precioBase * 0.35,
             inversion.precio
         );
 
-        // Guardar variación porcentual
-
         inversion.variacion =
             ((inversion.precio - precioAnterior) /
             precioAnterior) * 100;
 
-        // Guardar historial
-
         inversion.historial.push(inversion.precio);
 
-        // Limitar historial
-
         if (inversion.historial.length > 40) {
-
             inversion.historial.shift();
-
         }
 
     });
@@ -2178,9 +2124,9 @@ function actualizarCotizaciones() {
 }
 
 
-// ==================================================
-// 7. RENDIMIENTOS AUTOMÁTICOS
-// ==================================================
+// ========================================
+// 38. RENDIMIENTOS AUTOMÁTICOS
+// ========================================
 
 function procesarInversiones() {
 
@@ -2212,15 +2158,14 @@ function procesarInversiones() {
     actualizarTodoMercado();
 
     guardarInversiones();
-
     guardarPartida();
 
 }
 
 
-// ==================================================
-// 8. CALCULAR CAPITAL INVERTIDO
-// ==================================================
+// ========================================
+// 39. CALCULAR CAPITAL INVERTIDO
+// ========================================
 
 function calcularCapitalInvertido() {
 
@@ -2234,9 +2179,9 @@ function calcularCapitalInvertido() {
 }
 
 
-// ==================================================
-// 9. CALCULAR VALOR DE CARTERA
-// ==================================================
+// ========================================
+// 40. CALCULAR VALOR DE CARTERA
+// ========================================
 
 function calcularValorCartera() {
 
@@ -2250,9 +2195,9 @@ function calcularValorCartera() {
 }
 
 
-// ==================================================
-// 10. CALCULAR RENDIMIENTO ESTIMADO
-// ==================================================
+// ========================================
+// 41. CALCULAR RENDIMIENTO ESTIMADO
+// ========================================
 
 function calcularRendimientoInversiones() {
 
@@ -2273,9 +2218,9 @@ function calcularRendimientoInversiones() {
 }
 
 
-// ==================================================
-// 11. ACTUALIZAR RESUMEN
-// ==================================================
+// ========================================
+// 42. ACTUALIZAR RESUMEN DEL MERCADO
+// ========================================
 
 function actualizarResumenMercado() {
 
@@ -2292,16 +2237,12 @@ function actualizarResumenMercado() {
         document.getElementById("mercado-rendimiento");
 
     if (dineroHTML) {
-
         dineroHTML.textContent = formatoDinero(dinero);
-
     }
 
     if (capitalHTML) {
-
         capitalHTML.textContent =
             formatoDinero(calcularValorCartera());
-
     }
 
     if (gananciasHTML) {
@@ -2329,9 +2270,9 @@ function actualizarResumenMercado() {
 }
 
 
-// ==================================================
-// 12. TABLA DE COTIZACIONES
-// ==================================================
+// ========================================
+// 43. TABLA DE COTIZACIONES
+// ========================================
 
 function actualizarTablaMercado() {
 
@@ -2383,9 +2324,7 @@ function actualizarTablaMercado() {
                     class="boton-comprar-mercado"
                     ${bloqueada || dinero < inversion.precio ? "disabled" : ""}
                 >
-                    ${bloqueada
-                        ? "BLOQUEADO"
-                        : "COMPRAR"}
+                    ${bloqueada ? "BLOQUEADO" : "COMPRAR"}
                 </button>
 
             </td>
@@ -2406,9 +2345,9 @@ function actualizarTablaMercado() {
 }
 
 
-// ==================================================
-// 13. ACTUALIZAR CARTERA
-// ==================================================
+// ========================================
+// 44. ACTUALIZAR CARTERA
+// ========================================
 
 function actualizarCartera() {
 
@@ -2520,9 +2459,9 @@ function actualizarCartera() {
 }
 
 
-// ==================================================
-// 14. GRÁFICO DE COTIZACIONES
-// ==================================================
+// ========================================
+// 45. GRÁFICO DE COTIZACIONES
+// ========================================
 
 function dibujarGraficoMercado() {
 
@@ -2572,8 +2511,6 @@ function dibujarGraficoMercado() {
     const anchoGrafico = ancho - margen * 2;
     const altoGrafico = alto - margen * 2;
 
-    // Líneas horizontales
-
     contexto.strokeStyle = "#374151";
     contexto.lineWidth = 1;
 
@@ -2592,8 +2529,6 @@ function dibujarGraficoMercado() {
 
     }
 
-    // Línea de cotización
-
     contexto.beginPath();
 
     historial.forEach((precio, indice) => {
@@ -2611,13 +2546,9 @@ function dibujarGraficoMercado() {
             altoGrafico;
 
         if (indice === 0) {
-
             contexto.moveTo(x, y);
-
         } else {
-
             contexto.lineTo(x, y);
-
         }
 
     });
@@ -2630,8 +2561,6 @@ function dibujarGraficoMercado() {
     contexto.lineWidth = 2.5;
 
     contexto.stroke();
-
-    // Precio actual
 
     contexto.fillStyle = "#f5c76b";
 
@@ -2646,9 +2575,9 @@ function dibujarGraficoMercado() {
 }
 
 
-// ==================================================
-// 15. ACTUALIZAR TODO EL MERCADO
-// ==================================================
+// ========================================
+// 46. ACTUALIZAR TODO EL MERCADO
+// ========================================
 
 function actualizarTodoMercado() {
 
@@ -2669,9 +2598,9 @@ function actualizarTodoMercado() {
 }
 
 
-// ==================================================
-// 16. GUARDAR INVERSIONES
-// ==================================================
+// ========================================
+// 47. GUARDAR INVERSIONES
+// ========================================
 
 function guardarInversiones() {
 
@@ -2709,9 +2638,9 @@ function guardarInversiones() {
 }
 
 
-// ==================================================
-// 17. CARGAR INVERSIONES
-// ==================================================
+// ========================================
+// 48. CARGAR INVERSIONES
+// ========================================
 
 function cargarInversiones() {
 
@@ -2723,8 +2652,6 @@ function cargarInversiones() {
     try {
 
         const datos = JSON.parse(guardado);
-
-        // Compatibilidad con el guardado anterior
 
         const datosInversiones = Array.isArray(datos)
             ? datos
@@ -2746,8 +2673,7 @@ function cargarInversiones() {
                 guardadoInversion.precio ?? inversion.precioBase;
 
             inversion.costoPromedio =
-                guardadoInversion.costoPromedio ??
-                inversion.precio;
+                guardadoInversion.costoPromedio ?? inversion.precio;
 
             inversion.tiempo =
                 guardadoInversion.tiempo || 0;
@@ -2788,9 +2714,9 @@ function cargarInversiones() {
 }
 
 
-// ==================================================
-// 18. SELECTOR DEL GRÁFICO
-// ==================================================
+// ========================================
+// 49. SELECTOR DEL GRÁFICO
+// ========================================
 
 const selectorGrafico =
     document.getElementById("selector-grafico");
@@ -2806,9 +2732,9 @@ if (selectorGrafico) {
 }
 
 
-// ==================================================
-// 19. ACTUALIZAR GRÁFICO AL CAMBIAR TAMAÑO
-// ==================================================
+// ========================================
+// 50. ACTUALIZAR GRÁFICO AL CAMBIAR TAMAÑO
+// ========================================
 
 window.addEventListener("resize", () => {
 
@@ -2817,20 +2743,18 @@ window.addEventListener("resize", () => {
 });
 
 
-// ==================================================
-// 20. INICIAR MERCADO
-// ==================================================
+// ========================================
+// 51. INICIAR MERCADO
+// ========================================
 
 cargarInversiones();
 
 actualizarTodoMercado();
 
 
-// ==================================================
-// 21. TEMPORIZADORES DEL MERCADO
-// ==================================================
-
-// Rendimientos cada segundo
+// ========================================
+// 52. TEMPORIZADORES DEL MERCADO
+// ========================================
 
 setInterval(() => {
 
@@ -2839,8 +2763,6 @@ setInterval(() => {
 }, 1000);
 
 
-// Fluctuaciones de precios cada 10 segundos
-
 setInterval(() => {
 
     actualizarCotizaciones();
@@ -2848,12 +2770,16 @@ setInterval(() => {
 }, 10000);
 
 
-// ==================================================
-// INICIAR SISTEMA
-// ==================================================
+// ========================================
+// 53. COMPATIBILIDAD CON INTERFAZ
+// ========================================
 
-cargarInversiones();
+function crearInterfazInversiones() {
+    if (typeof actualizarTodoMercado === "function") {
+        actualizarTodoMercado();
+    }
+}
 
-crearInterfazInversiones();
 
-setInterval(procesarInversiones, 1000);
+// ========================================
+// FIN DEL SISTEMA

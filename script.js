@@ -1393,39 +1393,34 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 
 
 // ========================================
-// 25. CONTRATAR GERENTES
+// 25. CONTRATAR O ASCENDER GERENTES
 // ========================================
 
 function contratarGerente(indiceNegocio, indiceGerente) {
 
     const negocio = negocios[indiceNegocio];
-
     const gerente = tiposGerentes[indiceGerente];
 
     if (!negocio || !gerente) return;
 
     if (negocio.cantidad === 0) {
-
         alert("Primero necesitás comprar este negocio.");
-
         return;
-
     }
 
-    if (negocio.gerente >= 0) {
-
-        alert("Este negocio ya tiene un gerente.");
-
+    if (negocio.gerente === indiceGerente) {
+        alert("Este gerente ya está contratado en este negocio.");
         return;
+    }
 
+    if (negocio.gerente > indiceGerente) {
+        alert("Este negocio ya cuenta con un gerente de mayor categoría.");
+        return;
     }
 
     if (dinero < gerente.precio) {
-
         alert("No tenés suficiente dinero.");
-
         return;
-
     }
 
     dinero -= gerente.precio;
@@ -1902,53 +1897,56 @@ function actualizarPersonal() {
 
         <div class="gerentes">
 
-            ${tiposGerentes.map((gerente, i) => {
+                ${tiposGerentes.map((gerente, i) => {
 
-                const contratado = negocio.gerente === i;
-                const categoriaSuperada = negocio.gerente > i;
+                    const contratado = negocio.gerente === i;
+                    const categoriaSuperada = negocio.gerente > i;
+                    const puedeAscender = negocio.gerente >= 0 && i > negocio.gerente;
 
-                return `
+                    return `
 
-                    <div class="gerente">
+                        <div class="gerente">
 
-                        <h4>${gerente.nombre}</h4>
+                            <h4>${gerente.nombre}</h4>
 
-                        <p>
-                            Bonificación:
-                            <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
-                        </p>
+                            <p>
+                                Bonificación:
+                                <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
+                            </p>
 
-                        <p>
-                            Sueldo:
-                            ${formatoDineroDetallado(gerente.sueldo)}/s
-                        </p>
+                            <p>
+                                Sueldo:
+                                ${formatoDineroDetallado(gerente.sueldo)}/s
+                            </p>
 
-                        <p>
-                            Contratación:
-                            <strong>${formatoDinero(gerente.precio)}</strong>
-                        </p>
+                            <p>
+                                Contratación:
+                                <strong>${formatoDinero(gerente.precio)}</strong>
+                            </p>
 
-                        <button
-                            class="contratar-gerente"
-                            data-gerente="${i}"
-                            ${negocio.gerente >= 0 ? "disabled" : ""}
-                        >
-                            ${
-                                contratado
-                                ? "GERENTE ACTUAL"
-                                : categoriaSuperada
-                                ? "CATEGORÍA SUPERADA"
-                                : "CONTRATAR GERENTE"
-                            }
-                        </button>
+                            <button
+                                class="contratar-gerente"
+                                data-gerente="${i}"
+                                ${negocio.gerente >= i ? "disabled" : ""}
+                            >
+                                ${
+                                    contratado
+                                    ? "GERENTE ACTUAL"
+                                    : categoriaSuperada
+                                    ? "CATEGORÍA SUPERADA"
+                                    : puedeAscender
+                                    ? "ASCENDER GERENTE"
+                                    : "CONTRATAR GERENTE"
+                                }
+                            </button>
 
-                    </div>
+                        </div>
 
-                `;
+                    `;
 
-            }).join("")}
+                }).join("")}
 
-        </div>
+            </div>
 
     `;
 

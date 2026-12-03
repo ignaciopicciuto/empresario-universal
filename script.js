@@ -21,6 +21,15 @@ let experienciaNecesaria = 100;
 
 let multiplicadorGeneral = 1;
 
+// Bonificadores de mejoras especiales
+let ingresoPorClic = 1;
+let porcentajeIngresoPorClic = 0;
+let multiplicadorSueldos = 1;
+let multiplicadorCostoNegocios = 1;
+let multiplicadorXP = 1;
+let multiplicadorBolsa = 1;
+let capacidadExtraEmpleados = 0;
+
 
 // ========================================
 // 2. SISTEMA DE RENACIMIENTO
@@ -288,6 +297,7 @@ const negocios = [
 // ========================================
 
 let logrosReclamados = [];
+let etapaActual = 1;
 
 const logrosEmpresariales = [
     {
@@ -375,8 +385,8 @@ const logrosEmpresariales = [
         id: "cartera_diversificada",
         titulo: "📈 Lobo de Wall Street",
         descripcion: "Tené al menos 10 activos financieros en tu cartera.",
-        condicion: () => inversiones.reduce((s, inv) => s + inv.cantidad, 0) >= 10,
-        progresoTexto: () => `Activos en cartera: ${inversiones.reduce((s, inv) => s + inv.cantidad, 0)} / 10`,
+        condicion: () => (typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0) >= 10,
+        progresoTexto: () => `Activos en cartera: ${(typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0)} / 10`,
         recompensas: { xp: 3000, accion: { indice: 3, cantidad: 1 } },
         textoRecompensa: "📚 3.000 XP + 🪙 1 Fondo de inversión gratis"
     },
@@ -384,8 +394,8 @@ const logrosEmpresariales = [
         id: "primer_renacimiento",
         titulo: "🔄 Nuevo comienzo",
         descripcion: "Completá tu primer Renacimiento.",
-        condicion: () => (typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0) >= 10,
-        progresoTexto: () => `Activos en cartera: ${(typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0)} / 10`,
+        condicion: () => renacimientos >= 1,
+        progresoTexto: () => `Renacimientos: ${renacimientos} / 1`,
         recompensas: { dinero: 250000, xp: 2000, accion: { indice: 1, cantidad: 3 } },
         textoRecompensa: "💰 $250.000 + 📚 2.000 XP + 📈 3 Acciones gratis"
     },
@@ -420,116 +430,163 @@ const logrosEmpresariales = [
 
 
 // ========================================
-// 8. MEJORAS GENERALES (ÁRBOL EMPRESARIAL)
+// 8. MEJORAS GENERALES (ÁRBOL DIVERSIFICADO)
 // ========================================
 
 const mejorasGenerales = [
     {
-        nombre: "📢 Campaña de publicidad local",
-        categoria: "Marketing",
-        descripcion: "Volantes y anuncios en redes sociales. Aumenta todos los ingresos un +10%.",
-        precio: 1000,
+        nombre: "🛠️ Herramientas profesionales",
+        categoria: "Trabajo Manual",
+        efectoTexto: "+$4 por clic al trabajar",
+        descripcion: "Mejorá tu equipo de trabajo manual. Ganás +$5 en total por cada clic en Trabajar.",
+        precio: 250,
         nivelNecesario: 1,
-        multiplicador: 1.10,
+        tipo: "clic_fijo",
+        valor: 4,
         comprada: false
     },
     {
-        nombre: "📋 Administración eficiente",
-        categoria: "Operaciones",
-        descripcion: "Optimiza los procesos internos de tus sucursales. Aumenta todos los ingresos un +25%.",
-        precio: 10000,
+        nombre: "📢 Campaña de publicidad local",
+        categoria: "Ingresos",
+        efectoTexto: "+15% ingresos globales",
+        descripcion: "Volantes y anuncios en redes sociales. Aumenta todos los ingresos de empresas un +15%.",
+        precio: 1200,
+        nivelNecesario: 2,
+        tipo: "ingresos",
+        valor: 1.15,
+        comprada: false
+    },
+    {
+        nombre: "💼 Consultoría freelance",
+        categoria: "Trabajo Manual",
+        efectoTexto: "+$45 por clic al trabajar",
+        descripcion: "Ofrecé asesorías rápidas entre turnos. Ganás +$50 por cada clic en Trabajar.",
+        precio: 4500,
         nivelNecesario: 3,
-        multiplicador: 1.25,
+        tipo: "clic_fijo",
+        valor: 45,
         comprada: false
     },
     {
-        nombre: "💳 Sistema de cobro digital",
-        categoria: "Tecnología",
-        descripcion: "Agiliza las ventas con pagos electrónicos. Aumenta todos los ingresos un +35%.",
-        precio: 45000,
-        nivelNecesario: 5,
-        multiplicador: 1.35,
+        nombre: "📚 Escuela de negocios",
+        categoria: "Experiencia",
+        efectoTexto: "+30% XP ganada",
+        descripcion: "Capacitación ejecutiva acelerada. Aumenta en un +30% toda la experiencia (XP) que ganás.",
+        precio: 12000,
+        nivelNecesario: 4,
+        tipo: "xp",
+        valor: 1.30,
         comprada: false
     },
     {
-        nombre: "⚙️ Automatización industrial",
-        categoria: "Operaciones",
-        descripcion: "Reduce tiempos muertos en la producción. Aumenta todos los ingresos un +50%.",
-        precio: 150000,
+        nombre: "🏢 Oficinas modulares",
+        categoria: "Personal",
+        efectoTexto: "+10 capacidad por puesto",
+        descripcion: "Amplía los espacios de trabajo. Suma +10 lugares extra al límite de cada puesto en todos los negocios.",
+        precio: 30000,
+        nivelNecesario: 6,
+        tipo: "capacidad",
+        valor: 10,
+        comprada: false
+    },
+    {
+        nombre: "📉 Optimización de nómina",
+        categoria: "Finanzas",
+        efectoTexto: "-15% sueldos operativos",
+        descripcion: "Contratos más eficientes y turnos optimizados. Reduce en un 15% el gasto de sueldos por segundo.",
+        precio: 85000,
         nivelNecesario: 8,
-        multiplicador: 1.50,
+        tipo: "sueldos",
+        valor: 0.85,
         comprada: false
     },
     {
-        nombre: "📺 Publicidad televisiva nacional",
-        categoria: "Marketing",
-        descripcion: "Lleva tu marca a millones de hogares. Aumenta todos los ingresos un +75%.",
-        precio: 750000,
-        nivelNecesario: 11,
-        multiplicador: 1.75,
-        comprada: false
-    },
-    {
-        nombre: "🌎 Expansión empresarial",
+        nombre: "🏗️ Contratos mayoristas",
         categoria: "Expansión",
-        descripcion: "Abre nuevas rutas comerciales en todo el país. Duplica todos los ingresos (x2).",
-        precio: 3000000,
-        nivelNecesario: 14,
-        multiplicador: 2.00,
+        efectoTexto: "-10% costo de empresas",
+        descripcion: "Acuerdos directos con proveedores. Reduce en un 10% el precio de comprar nuevas empresas.",
+        precio: 250000,
+        nivelNecesario: 10,
+        tipo: "descuento_negocios",
+        valor: 0.90,
         comprada: false
     },
     {
-        nombre: "🤖 Inteligencia artificial aplicada",
-        categoria: "Tecnología",
-        descripcion: "Algoritmos predictivos maximizan tus ventas. Duplica todos los ingresos (x2).",
-        precio: 15000000,
+        nombre: "⚡ Firma de contratos VIP",
+        categoria: "Trabajo Manual",
+        efectoTexto: "+$450 y +5% del ingreso/s por clic",
+        descripcion: "Cada clic en Trabajar suma +$450 fijos más el 5% de tus ingresos netos por segundo actuales.",
+        precio: 600000,
+        nivelNecesario: 12,
+        tipo: "clic_mixto",
+        valor: 450,
+        porcentaje: 0.05,
+        comprada: false
+    },
+    {
+        nombre: "🏦 Asesor financiero de Wall Street",
+        categoria: "Bolsa",
+        efectoTexto: "+35% ganancias de Bolsa",
+        descripcion: "Estrategias avanzadas en el mercado. Aumenta un +35% los dividendos periódicos de tus inversiones.",
+        precio: 2000000,
+        nivelNecesario: 15,
+        tipo: "bolsa",
+        valor: 1.35,
+        comprada: false
+    },
+    {
+        nombre: "🌎 Expansión empresarial nacional",
+        categoria: "Ingresos",
+        efectoTexto: "x2 ingresos globales",
+        descripcion: "Abre sucursales en las principales ciudades del país. Duplica todos los ingresos de tus empresas.",
+        precio: 8000000,
         nivelNecesario: 18,
-        multiplicador: 2.00,
+        tipo: "ingresos",
+        valor: 2.00,
         comprada: false
     },
     {
-        nombre: "🚚 Cadena de suministro global",
-        categoria: "Operaciones",
-        descripcion: "Logística internacional de alta velocidad. Aumenta todos los ingresos x2.5.",
-        precio: 80000000,
-        nivelNecesario: 23,
-        multiplicador: 2.50,
+        nombre: "🏙️ Torres corporativas",
+        categoria: "Personal",
+        efectoTexto: "+25 capacidad por puesto",
+        descripcion: "Rascacielos de oficinas. Suma +25 lugares extra al límite máximo de cada puesto en todos los negocios.",
+        precio: 35000000,
+        nivelNecesario: 22,
+        tipo: "capacidad",
+        valor: 25,
         comprada: false
     },
     {
-        nombre: "🛰️ Telecomunicaciones satelitales",
-        categoria: "Tecnología",
-        descripcion: "Conectividad instantánea entre todas tus sedes. Aumenta todos los ingresos x2.5.",
-        precio: 500000000,
-        nivelNecesario: 28,
-        multiplicador: 2.50,
+        nombre: "🧾 Ingeniería fiscal internacional",
+        categoria: "Finanzas",
+        efectoTexto: "-25% sueldos operativos",
+        descripcion: "Reestructuración financiera global. Reduce otro 25% los gastos operativos de personal.",
+        precio: 150000000,
+        nivelNecesario: 26,
+        tipo: "sueldos",
+        valor: 0.75,
         comprada: false
     },
     {
-        nombre: "🏛️ Holding financiero propio",
-        categoria: "Expansión",
-        descripcion: "Centraliza el capital de tus corporaciones. Triplica todos los ingresos (x3).",
-        precio: 3500000000,
-        nivelNecesario: 34,
-        multiplicador: 3.00,
-        comprada: false
-    },
-    {
-        nombre: "⚛️ Energía limpia de fusión",
-        categoria: "Tecnología",
-        descripcion: "Energía ilimitada para todas tus industrias. Triplica todos los ingresos (x3).",
-        precio: 25000000000,
-        nivelNecesario: 40,
-        multiplicador: 3.00,
+        nombre: "🤖 Inteligencia artificial corporativa",
+        categoria: "Ingresos",
+        efectoTexto: "x2.5 ingresos globales",
+        descripcion: "Automatización inteligente en todas tus divisiones. Multiplica por 2.5 los ingresos de tus empresas.",
+        precio: 800000000,
+        nivelNecesario: 32,
+        tipo: "ingresos",
+        valor: 2.50,
         comprada: false
     },
     {
         nombre: "👑 Monopolio económico mundial",
-        categoria: "Expansión",
-        descripcion: "Control absoluto del mercado internacional. Multiplica todos los ingresos x5.",
-        precio: 200000000000,
-        nivelNecesario: 46,
-        multiplicador: 5.00,
+        categoria: "Ingresos",
+        efectoTexto: "x4 ingresos globales",
+        descripcion: "Dominio absoluto del mercado internacional. Multiplica por 4 todos los ingresos de tu imperio.",
+        precio: 15000000000,
+        nivelNecesario: 40,
+        tipo: "ingresos",
+        valor: 4.00,
         comprada: false
     }
 ];
@@ -614,7 +671,7 @@ function ganarExperiencia(cantidad) {
 
     if (!Number.isFinite(cantidad) || cantidad <= 0) return;
 
-    experiencia += cantidad;
+    experiencia += cantidad * multiplicadorXP;
 
     while (experiencia >= experienciaNecesaria) {
 
@@ -672,22 +729,72 @@ function actualizarNivel() {
 
 
 // ========================================
-// 12. MULTIPLICADOR GENERAL
+// 12. MULTIPLICADOR GENERAL Y EFECTOS DE MEJORAS
 // ========================================
+
+function calcularGananciaPorClic() {
+    return ingresoPorClic + (ingresosPorSegundo * porcentajeIngresoPorClic);
+}
+
+function actualizarBotonTrabajar() {
+    const btn = document.getElementById("trabajar");
+    if (!btn) return;
+    const ganancia = calcularGananciaPorClic();
+    btn.textContent = "💵 TRABAJAR +" + formatoDinero(ganancia);
+}
 
 function calcularMultiplicadorGeneral() {
 
     multiplicadorGeneral = 1;
+    ingresoPorClic = 1;
+    porcentajeIngresoPorClic = 0;
+    multiplicadorSueldos = 1;
+    multiplicadorCostoNegocios = 1;
+    multiplicadorXP = 1;
+    multiplicadorBolsa = 1;
+    capacidadExtraEmpleados = 0;
 
     mejorasGenerales.forEach(mejora => {
 
-        if (mejora.comprada) {
-            multiplicadorGeneral *= mejora.multiplicador;
+        if (!mejora.comprada) return;
+
+        switch (mejora.tipo) {
+            case "ingresos":
+                multiplicadorGeneral *= mejora.valor;
+                break;
+            case "clic_fijo":
+                ingresoPorClic += mejora.valor;
+                break;
+            case "clic_mixto":
+                ingresoPorClic += mejora.valor;
+                porcentajeIngresoPorClic += (mejora.porcentaje || 0);
+                break;
+            case "sueldos":
+                multiplicadorSueldos *= mejora.valor;
+                break;
+            case "descuento_negocios":
+                multiplicadorCostoNegocios *= mejora.valor;
+                break;
+            case "xp":
+                multiplicadorXP *= mejora.valor;
+                break;
+            case "bolsa":
+                multiplicadorBolsa *= mejora.valor;
+                break;
+            case "capacidad":
+                capacidadExtraEmpleados += mejora.valor;
+                break;
+            default:
+                if (mejora.multiplicador) {
+                    multiplicadorGeneral *= mejora.multiplicador;
+                }
+                break;
         }
 
     });
 
     multiplicadorGeneral *= multiplicadorRenacimiento;
+    actualizarBotonTrabajar();
 
 }
 
@@ -713,10 +820,9 @@ function obtenerLimiteEmpleados(negocio) {
     else if (precio < 10000000000) limiteBase = 850;
     else limiteBase = 1200;
 
-    // Cada unidad comprada del negocio suma +5 de capacidad por puesto
     const extraPorUnidades = negocio.cantidad * 5;
 
-    return limiteBase + extraPorUnidades;
+    return limiteBase + extraPorUnidades + capacidadExtraEmpleados;
 
 }
 
@@ -764,7 +870,7 @@ function calcularIngresos() {
                 cantidad * empleado.bonificacion;
 
             gastosOperativosPorSegundo +=
-                cantidad * empleado.sueldo;
+                cantidad * empleado.sueldo * multiplicadorSueldos;
 
         });
 
@@ -778,7 +884,7 @@ function calcularIngresos() {
 
                 ingreso *= (1 + gerente.bonificacion);
 
-                gastosOperativosPorSegundo += gerente.sueldo;
+                gastosOperativosPorSegundo += gerente.sueldo * multiplicadorSueldos;
 
             }
 
@@ -796,6 +902,7 @@ function calcularIngresos() {
     }
 
     actualizarInterfazDinero();
+    actualizarBotonTrabajar();
 
 }
 
@@ -887,13 +994,12 @@ function actualizarFinanzas() {
 
 
 // ========================================
-// 18. ACTUALIZAR PROGRESIÓN Y RECLAMAR LOGROS (DISEÑO PREMIUM)
+// 18. ACTUALIZAR PROGRESIÓN Y RECLAMAR LOGROS
 // ========================================
 
 let filtroLogrosActual = "todos";
 
 function obtenerProgresoNumericoLogro(logro) {
-    // Extrae "actual / total" del texto de progreso para dibujar la barra visual
     const texto = logro.progresoTexto();
     const coincidencia = texto.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/);
     if (!coincidencia) return logro.condicion() ? 100 : 0;
@@ -932,7 +1038,7 @@ function reclamarLogro(id) {
         }
     }
 
-    if (rec.accion) {
+    if (rec.accion && typeof inversiones !== "undefined") {
         const inv = inversiones[rec.accion.indice];
         if (inv) {
             const capitalAnterior = inv.cantidad * inv.costoPromedio;
@@ -969,7 +1075,6 @@ function actualizarProgresion() {
 
     contenedor.style.cssText = "display:flex; flex-direction:column; gap:22px; width:100%;";
 
-    // Panel superior de resumen + barra de progreso global + filtros
     contenedor.innerHTML = `
         <div style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%); border:1px solid #d6a84f; border-radius:14px; padding:22px; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:15px;">
@@ -1104,6 +1209,7 @@ function actualizarProgresion() {
 
 }
 
+
 // ========================================
 // 19. GUARDAR PARTIDA
 // ========================================
@@ -1119,7 +1225,6 @@ function guardarPartida() {
         experienciaNecesaria,
         renacimientos,
         etapaActual,
-        renacimientos,
         logrosReclamados,
 
         fechaGuardado: Date.now(),
@@ -1190,7 +1295,6 @@ function cargarPartida() {
             partida.experienciaNecesaria ?? 100;
 
         renacimientos = partida.renacimientos ?? 0;
-        logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
 
         etapaActual = partida.etapaActual ?? 1;
         logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
@@ -1241,8 +1345,6 @@ function cargarPartida() {
 
         calcularIngresos();
 
-        // GANANCIAS OFFLINE
-
         if (partida.fechaGuardado) {
 
             let segundosDesconectado =
@@ -1263,15 +1365,10 @@ function cargarPartida() {
             if (gananciasOffline > 0) {
 
                 alert(
-
                     "¡Bienvenido nuevamente!\n\n" +
-
                     "Tus empresas generaron " +
-
                     formatoDinero(gananciasOffline) +
-
                     " mientras estabas desconectado."
-
                 );
 
             }
@@ -1297,9 +1394,11 @@ if (botonTrabajar) {
 
     botonTrabajar.addEventListener("click", () => {
 
-        dinero += 1;
+        const ganancia = calcularGananciaPorClic();
 
-        dineroAcumulado += 1;
+        dinero += ganancia;
+
+        dineroAcumulado += ganancia;
 
         actualizarEstadisticas();
         actualizarRenacimiento();
@@ -1318,33 +1417,22 @@ if (botonTrabajar) {
 
 let cantidadCompra = 1;
 
-function calcularCostoCompra(indice, cantidad) {
-
-    const negocio = negocios[indice];
-    if (!negocio || cantidad <= 0) return 0;
-
-    let precio = negocio.precio;
-    let total = 0;
-
-    for (let i = 0; i < cantidad; i++) {
-        total += precio;
-        precio = Math.floor(precio * 1.15);
-    }
-
-    return total;
+function obtenerPrecioNegocioConDescuento(precioBase) {
+    return Math.max(1, Math.floor(precioBase * multiplicadorCostoNegocios));
 }
 
 function calcularCantidadMaxima(indice) {
 
     const negocio = negocios[indice];
-    if (!negocio || dinero < negocio.precio) return 0;
+    const primerPrecio = obtenerPrecioNegocioConDescuento(negocio.precio);
+    if (!negocio || dinero < primerPrecio) return 0;
 
     let saldo = dinero;
     let precio = negocio.precio;
     let cantidad = 0;
 
-    while (saldo >= precio && cantidad < 10000) {
-        saldo -= precio;
+    while (saldo >= obtenerPrecioNegocioConDescuento(precio) && cantidad < 10000) {
+        saldo -= obtenerPrecioNegocioConDescuento(precio);
         cantidad++;
         precio = Math.floor(precio * 1.15);
     }
@@ -1377,10 +1465,11 @@ function comprarNegocio(indice) {
     let costoTotal = 0;
     let experienciaTotal = 0;
 
-    while (cantidadReal < cantidadSolicitada && saldoDisponible >= precioActual) {
-        costoTotal += precioActual;
-        saldoDisponible -= precioActual;
-        experienciaTotal += experienciaPorCompra(precioActual);
+    while (cantidadReal < cantidadSolicitada && saldoDisponible >= obtenerPrecioNegocioConDescuento(precioActual)) {
+        const precioFinal = obtenerPrecioNegocioConDescuento(precioActual);
+        costoTotal += precioFinal;
+        saldoDisponible -= precioFinal;
+        experienciaTotal += experienciaPorCompra(precioFinal);
         precioActual = Math.floor(precioActual * 1.15);
         cantidadReal++;
     }
@@ -1464,27 +1553,18 @@ function comprarMejora(indice) {
     if (!negocio) return;
 
     if (negocio.cantidad === 0) {
-
         alert("Primero necesitás comprar este negocio.");
-
         return;
-
     }
 
     if (negocio.mejoraComprada) {
-
         alert("Ya compraste esta mejora.");
-
         return;
-
     }
 
     if (dinero < negocio.mejora.precio) {
-
         alert("No tenés suficiente dinero.");
-
         return;
-
     }
 
     dinero -= negocio.mejora.precio;
@@ -1582,6 +1662,8 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
     guardarPartida();
 
 }
+
+
 // ========================================
 // 25. CONTRATAR O ASCENDER GERENTES
 // ========================================
@@ -1647,6 +1729,7 @@ function actualizarNegocios() {
     negocios.forEach((negocio, indice) => {
 
         const desbloqueado = nivel >= negocio.nivelNecesario;
+        const precioMostrar = obtenerPrecioNegocioConDescuento(negocio.precio);
 
         const tarjeta = document.createElement("div");
 
@@ -1658,7 +1741,7 @@ function actualizarNegocios() {
 
             <p>${negocio.descripcion}</p>
 
-            <p>Precio: ${formatoDinero(negocio.precio)}</p>
+            <p>Precio: ${formatoDinero(precioMostrar)}</p>
 
             <p>Ingresos por unidad: ${formatoDinero(negocio.ingreso)}</p>
 
@@ -1743,39 +1826,39 @@ function formatoDineroDetallado(valor) {
 
 const requisitosRenacimiento = [
     {
-        costo: 500000,          // Renacimiento 1
+        costo: 500000,
         nivelNecesario: 8,
-        empresaIndice: 4        // 🏭 Fábrica
+        empresaIndice: 4
     },
     {
-        costo: 5000000,         // Renacimiento 2
+        costo: 5000000,
         nivelNecesario: 14,
-        empresaIndice: 6        // 🍽️ Restaurante
+        empresaIndice: 6
     },
     {
-        costo: 50000000,        // Renacimiento 3
+        costo: 50000000,
         nivelNecesario: 20,
-        empresaIndice: 9        // 🎬 Cine
+        empresaIndice: 9
     },
     {
-        costo: 500000000,       // Renacimiento 4
+        costo: 500000000,
         nivelNecesario: 26,
-        empresaIndice: 12       // 🚗 Concesionaria
+        empresaIndice: 12
     },
     {
-        costo: 5000000000,      // Renacimiento 5
+        costo: 5000000000,
         nivelNecesario: 34,
-        empresaIndice: 16       // 🏗️ Constructora
+        empresaIndice: 16
     },
     {
-        costo: 50000000000,     // Renacimiento 6
+        costo: 50000000000,
         nivelNecesario: 42,
-        empresaIndice: 20       // ✈️ Aerolínea
+        empresaIndice: 20
     },
     {
-        costo: 250000000000,    // Renacimiento 7+
+        costo: 250000000000,
         nivelNecesario: 48,
-        empresaIndice: 21       // 🏦 Banco
+        empresaIndice: 21
     }
 ];
 
@@ -1785,14 +1868,13 @@ function obtenerRequisitosRenacimiento() {
         return requisitosRenacimiento[renacimientos];
     }
 
-    // Si supera los 7 renacimientos, sigue escalando automáticamente
     const extra = renacimientos - requisitosRenacimiento.length + 1;
     const ultimo = requisitosRenacimiento[requisitosRenacimiento.length - 1];
 
     return {
         costo: Math.floor(ultimo.costo * Math.pow(3, extra)),
         nivelNecesario: ultimo.nivelNecesario + (extra * 5),
-        empresaIndice: 21 // 🏦 Banco
+        empresaIndice: 21
     };
 
 }
@@ -1933,6 +2015,8 @@ function realizarRenacimiento() {
     );
 
 }
+
+
 // ========================================
 // 29. MOSTRAR PERSONAL (PESTAÑAS + COMPRA MÚLTIPLE)
 // ========================================
@@ -1958,7 +2042,6 @@ function actualizarPersonal() {
     lista.style.flexDirection = "column";
     lista.style.gap = "20px";
 
-    // 1. Barra de pestañas de empresas
     const barraPestanas = document.createElement("div");
     barraPestanas.className = "pestanas-empresas";
 
@@ -1983,7 +2066,6 @@ function actualizarPersonal() {
 
     lista.appendChild(barraPestanas);
 
-    // 2. Panel de la empresa seleccionada
     const negocio = negocios[empresaPersonalSeleccionada];
     if (!negocio) return;
 
@@ -2058,6 +2140,7 @@ function actualizarPersonal() {
 
                 const costoLote = cantidadVisual * empleado.precio;
                 const puedePagar = !lleno && dinero >= costoLote && cantidadVisual > 0;
+                const sueldoReal = empleado.sueldo * multiplicadorSueldos;
 
                 return `
                     <div class="empleado">
@@ -2073,7 +2156,7 @@ function actualizarPersonal() {
 
                         <p>
                             Sueldo:
-                            ${formatoDineroDetallado(empleado.sueldo)}/s
+                            ${formatoDineroDetallado(sueldoReal)}/s
                         </p>
 
                         <p>
@@ -2111,7 +2194,7 @@ function actualizarPersonal() {
                 <p class="estado-gerente-activo">
                     ✅ Gerente actual: <strong>${gerenteActual.nombre}</strong>
                     (Bonificación: <strong>+${Math.round(gerenteActual.bonificacion * 100)}%</strong> •
-                    Sueldo: ${formatoDineroDetallado(gerenteActual.sueldo)}/s)
+                    Sueldo: ${formatoDineroDetallado(gerenteActual.sueldo * multiplicadorSueldos)}/s)
                 </p>
             `
             : `
@@ -2140,7 +2223,7 @@ function actualizarPersonal() {
 
                         <p>
                             Sueldo:
-                            ${formatoDineroDetallado(gerente.sueldo)}/s
+                            ${formatoDineroDetallado(gerente.sueldo * multiplicadorSueldos)}/s
                         </p>
 
                         <p>
@@ -2203,44 +2286,6 @@ function actualizarPersonal() {
     lista.appendChild(panel);
 
 }
-// ========================================
-// 30. COMPRAR MEJORAS GENERALES
-// ========================================
-
-function comprarMejoraGeneral(indice) {
-
-    const mejora = mejorasGenerales[indice];
-
-    if (!mejora || mejora.comprada) return;
-
-    if (dinero < mejora.precio) {
-
-        alert("No tenés suficiente dinero.");
-
-        return;
-
-    }
-
-    dinero -= mejora.precio;
-
-    mejora.comprada = true;
-
-    ganarExperiencia(
-        experienciaPorCompra(mejora.precio, 0.5)
-    );
-
-    calcularMultiplicadorGeneral();
-
-    calcularIngresos();
-
-    actualizarNegocios();
-    actualizarEstadisticas();
-    actualizarMejorasGenerales();
-    actualizarRenacimiento();
-
-    guardarPartida();
-
-}
 
 
 // ========================================
@@ -2276,10 +2321,12 @@ function comprarMejoraGeneral(indice) {
     calcularIngresos();
 
     actualizarNegocios();
+    actualizarPersonal();
     actualizarEstadisticas();
     actualizarMejorasGenerales();
     actualizarRenacimiento();
     actualizarProgresion();
+    actualizarTodoMercado();
 
     guardarPartida();
 
@@ -2301,12 +2348,6 @@ function actualizarMejorasGenerales() {
     const compradasCount = mejorasGenerales.filter(m => m.comprada).length;
     const disponiblesCount = mejorasGenerales.filter(m => !m.comprada && nivel >= m.nivelNecesario && dinero >= m.precio).length;
 
-    // Multiplicador solo de las mejoras generales compradas
-    const multSoloMejoras = mejorasGenerales.reduce(
-        (acc, m) => (m.comprada ? acc * m.multiplicador : acc),
-        1
-    );
-
     lista.style.cssText = "display:flex; flex-direction:column; gap:22px; width:100%;";
 
     lista.innerHTML = `
@@ -2316,14 +2357,18 @@ function actualizarMejorasGenerales() {
                     <span style="font-size:11px; letter-spacing:1px; color:#f5c76b; font-weight:bold;">I+D Y EXPANSIÓN CORPORATIVA</span>
                     <h2 style="color:#ffffff; font-size:22px; margin-top:4px;">⬆️ ${compradasCount} / ${mejorasGenerales.length} Mejoras Adquiridas</h2>
                 </div>
-                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                    <div style="background:#111827; border:1px solid #374151; padding:10px 16px; border-radius:10px; text-align:center;">
-                        <span style="display:block; font-size:11px; color:#9ca3af;">BONUS MEJORAS</span>
-                        <strong style="font-size:19px; color:#4ade80;">x${multSoloMejoras.toFixed(2)}</strong>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <div style="background:#111827; border:1px solid #374151; padding:10px 14px; border-radius:10px; text-align:center;">
+                        <span style="display:block; font-size:10px; color:#9ca3af;">CLIC MANUAL</span>
+                        <strong style="font-size:16px; color:#4ade80;">+${formatoDinero(calcularGananciaPorClic())}</strong>
                     </div>
-                    <div style="background:#111827; border:1px solid #d6a84f; padding:10px 16px; border-radius:10px; text-align:center;">
-                        <span style="display:block; font-size:11px; color:#9ca3af;">MULTIPLICADOR TOTAL</span>
-                        <strong style="font-size:19px; color:#f5c76b;">x${multiplicadorGeneral.toFixed(2)}</strong>
+                    <div style="background:#111827; border:1px solid #374151; padding:10px 14px; border-radius:10px; text-align:center;">
+                        <span style="display:block; font-size:10px; color:#9ca3af;">SUELDOS</span>
+                        <strong style="font-size:16px; color:#60a5fa;">${Math.round(multiplicadorSueldos * 100)}%</strong>
+                    </div>
+                    <div style="background:#111827; border:1px solid #d6a84f; padding:10px 14px; border-radius:10px; text-align:center;">
+                        <span style="display:block; font-size:10px; color:#9ca3af;">MULT. INGRESOS</span>
+                        <strong style="font-size:16px; color:#f5c76b;">x${multiplicadorGeneral.toFixed(2)}</strong>
                     </div>
                 </div>
             </div>
@@ -2391,8 +2436,6 @@ function actualizarMejorasGenerales() {
             ? "0 0 20px rgba(74, 222, 128, 0.18)"
             : "0 4px 14px rgba(0,0,0,0.2)";
 
-        const porcentajeExtra = Math.round((mejora.multiplicador - 1) * 100);
-
         const tarjeta = document.createElement("div");
         tarjeta.style.cssText = `
             background:#1f2937;
@@ -2429,8 +2472,8 @@ function actualizarMejorasGenerales() {
                         <strong style="font-size:14px; color:#ffffff;">${formatoDinero(mejora.precio)}</strong>
                     </div>
                     <div style="text-align:right;">
-                        <span style="display:block; font-size:11px; color:#9ca3af;">EFECTO GLOBAL</span>
-                        <strong style="font-size:14px; color:#4ade80;">x${mejora.multiplicador} (+${porcentajeExtra}%)</strong>
+                        <span style="display:block; font-size:11px; color:#9ca3af;">BENEFICIO</span>
+                        <strong style="font-size:13px; color:#4ade80;">${mejora.efectoTexto}</strong>
                     </div>
                 </div>
 
@@ -2461,7 +2504,10 @@ function actualizarMejorasGenerales() {
 
     });
 
-}// ========================================
+}
+
+
+// ========================================
 // 32. SISTEMA DE INVERSIONES
 // ========================================
 
@@ -2548,6 +2594,7 @@ let inversiones = [
     }
 
 ];
+
 
 // ========================================
 // 33. ESTADÍSTICAS DEL MERCADO
@@ -2719,7 +2766,8 @@ function procesarInversiones() {
             const ganancia =
                 inversion.precio *
                 inversion.porcentaje *
-                inversion.cantidad;
+                inversion.cantidad *
+                multiplicadorBolsa;
 
             dinero += ganancia;
 
@@ -2787,7 +2835,8 @@ function calcularRendimientoInversiones() {
             (
                 inversion.precio *
                 inversion.porcentaje *
-                inversion.cantidad /
+                inversion.cantidad *
+                multiplicadorBolsa /
                 inversion.intervalo
             );
 
@@ -3430,6 +3479,8 @@ setInterval(() => {
     actualizarCotizaciones();
 
 }, 10000);
+
+
 // ========================================
 // 56. MENÚ DE INICIO
 // ========================================
@@ -3488,7 +3539,6 @@ function iniciarMenuInicio() {
             localStorage.removeItem("imperioEconomico");
             localStorage.removeItem("imperioInversiones");
 
-            // Reiniciar variables al estado inicial
             dinero = 100;
             dineroAcumulado = 100;
             nivel = 1;
@@ -3497,6 +3547,7 @@ function iniciarMenuInicio() {
             renacimientos = 0;
             multiplicadorRenacimiento = 1;
             etapaActual = 1;
+            logrosReclamados = [];
             gananciasInversiones = 0;
             gananciasRealizadas = 0;
             operacionesMercado = 0;

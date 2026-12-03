@@ -321,8 +321,8 @@ const logrosEmpresariales = [
         id: "primer_inversor",
         titulo: "🏦 Primer inversor",
         descripcion: "Adquirí tu primer activo en la Bolsa de valores.",
-        condicion: () => inversiones.reduce((s, inv) => s + inv.cantidad, 0) >= 1,
-        progresoTexto: () => `Activos en cartera: ${inversiones.reduce((s, inv) => s + inv.cantidad, 0)} / 1`,
+        condicion: () => (typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0) >= 1,
+        progresoTexto: () => `Activos en cartera: ${(typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0)} / 1`,
         recompensas: { xp: 250, accion: { indice: 0, cantidad: 1 } },
         textoRecompensa: "📚 250 XP + 🏦 1 Plazo fijo gratis"
     },
@@ -384,8 +384,8 @@ const logrosEmpresariales = [
         id: "primer_renacimiento",
         titulo: "🔄 Nuevo comienzo",
         descripcion: "Completá tu primer Renacimiento.",
-        condicion: () => renacimientos >= 1,
-        progresoTexto: () => `Renacimientos: ${renacimientos} / 1`,
+        condicion: () => (typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0) >= 10,
+        progresoTexto: () => `Activos en cartera: ${(typeof inversiones !== "undefined" ? inversiones : []).reduce((s, inv) => s + inv.cantidad, 0)} / 10`,
         recompensas: { dinero: 250000, xp: 2000, accion: { indice: 1, cantidad: 3 } },
         textoRecompensa: "💰 $250.000 + 📚 2.000 XP + 📈 3 Acciones gratis"
     },
@@ -1193,11 +1193,7 @@ function cargarPartida() {
         logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
 
         etapaActual = partida.etapaActual ?? 1;
-
-        etapaActual = Math.max(
-            1,
-            Math.min(etapaActual, etapasEmpresariales.length + 1)
-        );
+        logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
 
         multiplicadorRenacimiento =
             1 + (renacimientos * 0.25);
@@ -2399,7 +2395,93 @@ function actualizarMejorasGenerales() {
 
     });
 
-}
+}// ========================================
+// 32. SISTEMA DE INVERSIONES
+// ========================================
+
+let inversiones = [
+
+    {
+        nombre: "🏦 Plazo fijo",
+        descripcion: "Inversión conservadora.",
+        precioBase: 10000,
+        precio: 10000,
+        porcentaje: 0.02,
+        intervalo: 60,
+        nivel: 1,
+        volatilidad: 0.003,
+        cantidad: 0,
+        costoPromedio: 0,
+        tiempo: 0,
+        historial: [10000],
+        variacion: 0
+    },
+
+    {
+        nombre: "📈 Acciones",
+        descripcion: "Participaciones en empresas.",
+        precioBase: 50000,
+        precio: 50000,
+        porcentaje: 0.05,
+        intervalo: 90,
+        nivel: 5,
+        volatilidad: 0.025,
+        cantidad: 0,
+        costoPromedio: 0,
+        tiempo: 0,
+        historial: [50000],
+        variacion: 0
+    },
+
+    {
+        nombre: "🏢 Bienes raíces",
+        descripcion: "Propiedades e inversiones inmobiliarias.",
+        precioBase: 250000,
+        precio: 250000,
+        porcentaje: 0.03,
+        intervalo: 45,
+        nivel: 10,
+        volatilidad: 0.008,
+        cantidad: 0,
+        costoPromedio: 0,
+        tiempo: 0,
+        historial: [250000],
+        variacion: 0
+    },
+
+    {
+        nombre: "🪙 Fondo de inversión",
+        descripcion: "Cartera diversificada de activos.",
+        precioBase: 1000000,
+        precio: 1000000,
+        porcentaje: 0.08,
+        intervalo: 120,
+        nivel: 15,
+        volatilidad: 0.015,
+        cantidad: 0,
+        costoPromedio: 0,
+        tiempo: 0,
+        historial: [1000000],
+        variacion: 0
+    },
+
+    {
+        nombre: "🌎 Fondo internacional",
+        descripcion: "Inversiones en mercados internacionales.",
+        precioBase: 10000000,
+        precio: 10000000,
+        porcentaje: 0.12,
+        intervalo: 180,
+        nivel: 20,
+        volatilidad: 0.035,
+        cantidad: 0,
+        costoPromedio: 0,
+        tiempo: 0,
+        historial: [10000000],
+        variacion: 0
+    }
+
+];
 
 // ========================================
 // 33. ESTADÍSTICAS DEL MERCADO

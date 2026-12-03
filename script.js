@@ -1,6 +1,6 @@
 // ========================================
 // IMPERIO ECONÓMICO
-// SISTEMA COMPLETO
+// SISTEMA COMPLETO + PATRIMONIO Y SUBASTAS
 // ========================================
 
 
@@ -29,42 +29,162 @@ let multiplicadorCostoNegocios = 1;
 let multiplicadorXP = 1;
 let multiplicadorBolsa = 1;
 let capacidadExtraEmpleados = 0;
+
 // Variables del sistema financiero avanzado
 let impuestosPorSegundo = 0;
 let cuotaPrestamosPorSegundo = 0;
 let deudaTotalPendiente = 0;
+
+// Variables de Patrimonio y Prestigio
+let prestigio = 0;
+let inventarioPatrimonio = [];
+let filtroPatrimonioActual = "todos";
+let tendenciaMercadoLujo = {
+    auto: 1.0,
+    propiedad: 1.0,
+    especial: 1.0
+};
+let subastaActiva = null;
+let intervaloSubastaID = null;
+
+const CATALOGO_LUJO = [
+    {
+        id: "deportivo_urbano",
+        nombre: "Coupé Deportivo GT",
+        icono: "🚗",
+        tipo: "auto",
+        rareza: "Estándar",
+        precioBase: 25000,
+        mantenimiento: 120,
+        apreciacion: 0.015,
+        costoRestauracion: 8000,
+        multRestaurado: 1.35,
+        prestigio: 10
+    },
+    {
+        id: "departamento_centro",
+        nombre: "Penthouse Céntrico",
+        icono: "🏙️",
+        tipo: "propiedad",
+        rareza: "Estándar",
+        precioBase: 120000,
+        mantenimiento: 450,
+        apreciacion: 0.02,
+        costoRestauracion: 35000,
+        multRestaurado: 1.4,
+        prestigio: 35
+    },
+    {
+        id: "clasico_67",
+        nombre: "Mustang Fastback 1967",
+        icono: "🏎️",
+        tipo: "auto",
+        rareza: "Clásico",
+        precioBase: 350000,
+        mantenimiento: 1200,
+        apreciacion: 0.035,
+        costoRestauracion: 110000,
+        multRestaurado: 1.65,
+        prestigio: 90
+    },
+    {
+        id: "mansion_bosque",
+        nombre: "Mansión del Lago",
+        icono: "🏡",
+        tipo: "propiedad",
+        rareza: "Clásico",
+        precioBase: 1500000,
+        mantenimiento: 5500,
+        apreciacion: 0.03,
+        costoRestauracion: 450000,
+        multRestaurado: 1.55,
+        prestigio: 250
+    },
+    {
+        id: "hypercar_edicion",
+        nombre: "Hypercar V12 Prototipo",
+        icono: "🏁",
+        tipo: "auto",
+        rareza: "Edición Limitada",
+        precioBase: 4800000,
+        mantenimiento: 18000,
+        apreciacion: 0.048,
+        costoRestauracion: 1400000,
+        multRestaurado: 1.75,
+        prestigio: 600
+    },
+    {
+        id: "yate_lujo",
+        nombre: "Megayate Oceánico 70m",
+        icono: "🛥️",
+        tipo: "especial",
+        rareza: "Edición Limitada",
+        precioBase: 15000000,
+        mantenimiento: 52000,
+        apreciacion: 0.04,
+        costoRestauracion: 4000000,
+        multRestaurado: 1.6,
+        prestigio: 1400
+    },
+    {
+        id: "mansion_costa",
+        nombre: "Villa Privada en Mónaco",
+        icono: "🏰",
+        tipo: "propiedad",
+        rareza: "Histórica",
+        precioBase: 45000000,
+        mantenimiento: 140000,
+        apreciacion: 0.055,
+        costoRestauracion: 12000000,
+        multRestaurado: 1.85,
+        prestigio: 3500
+    },
+    {
+        id: "jet_privado",
+        nombre: "Jet Privado Intercontinental",
+        icono: "🛩️",
+        tipo: "especial",
+        rareza: "Histórica",
+        precioBase: 90000000,
+        mantenimiento: 280000,
+        apreciacion: 0.05,
+        costoRestauracion: 25000000,
+        multRestaurado: 1.8,
+        prestigio: 7500
+    }
+];
 
 const opcionesPrestamos = [
     {
         id: "pyme",
         nombre: "🏦 Microcrédito PyME",
         monto: 2500,
-        interes: 0.20,          // Devuelve $3.000
-        duracionSegundos: 120,  // 2 minutos ($25/s)
+        interes: 0.20,
+        duracionSegundos: 120,
         nivelNecesario: 1
     },
     {
         id: "comercial",
         nombre: "🏢 Crédito Comercial",
         monto: 35000,
-        interes: 0.25,          // Devuelve $43.750
-        duracionSegundos: 175,  // ~3 minutos ($250/s)
+        interes: 0.25,
+        duracionSegundos: 175,
         nivelNecesario: 4
     },
     {
         id: "industrial",
         nombre: "🏭 Préstamo Industrial",
         monto: 500000,
-        interes: 0.30,          // Devuelve $650.000
-        duracionSegundos: 260,  // ~4.3 minutos ($2.500/s)
+        interes: 0.30,
+        duracionSegundos: 260,
         nivelNecesario: 9
     },
     {
         id: "corporativo",
         nombre: "🌎 Financiamiento Corporativo",
         monto: 15000000,
-        interes: 0.35,          // Devuelve $20.250.000
-        duracionSegundos: 405,  // ~6.7 minutos ($50.000/s)
+        interes: 0.35,
+        duracionSegundos: 405,
         nivelNecesario: 18
     }
 ];
@@ -120,6 +240,20 @@ let renacimientos = 0;
 const costoBaseRenacimiento = 500000;
 
 let multiplicadorRenacimiento = 1;
+
+function obtenerDescuentoInteresPorPrestigio() {
+    // Cada 100 pts de prestigio baja 2% el interés de préstamos, hasta un máximo de 50% de descuento
+    return Math.min(0.50, Math.floor(prestigio / 100) * 0.02);
+}
+
+function obtenerBonoRenacimientoPorPrestigio() {
+    // Cada 500 pts de prestigio suma +5% extra al multiplicador de renacimiento
+    return Math.floor(prestigio / 500) * 0.05;
+}
+
+function recalcularMultiplicadorRenacimiento() {
+    multiplicadorRenacimiento = 1 + (renacimientos * 0.25) + obtenerBonoRenacimientoPorPrestigio();
+}
 
 
 // ========================================
@@ -417,6 +551,15 @@ const logrosEmpresariales = [
         textoRecompensa: "📚 250 XP + 🏦 1 Plazo fijo gratis"
     },
     {
+        id: "primer_lujo",
+        titulo: "🏎️ Coleccionista inicial",
+        descripcion: "Comprá tu primer auto o propiedad en Patrimonio y alcanzá 10 pts de Prestigio.",
+        condicion: () => prestigio >= 10,
+        progresoTexto: () => `Prestigio: ${prestigio} / 10`,
+        recompensas: { dinero: 10000, xp: 200, prestigio: 15 },
+        textoRecompensa: "💰 $10.000 + 📚 200 XP + ✨ 15 Prestigio"
+    },
+    {
         id: "expansion_barrial",
         titulo: "🏪 Rey del barrio",
         descripcion: "Tené 15 Kioscos activos.",
@@ -460,6 +603,15 @@ const logrosEmpresariales = [
         progresoTexto: () => `Empresas tecnológicas: ${negocios[5].cantidad} / 1`,
         recompensas: { dinero: 1500000, accion: { indice: 2, cantidad: 2 } },
         textoRecompensa: "💰 $1.50 M + 🏢 2 Bienes raíces gratis"
+    },
+    {
+        id: "aristocrata_lujo",
+        titulo: "🏰 Alta sociedad",
+        descripcion: "Acumulá 500 puntos de Prestigio con autos y mansiones.",
+        condicion: () => prestigio >= 500,
+        progresoTexto: () => `Prestigio: ${prestigio} / 500`,
+        recompensas: { dinero: 2500000, prestigio: 100 },
+        textoRecompensa: "💰 $2.50 M + ✨ 100 Prestigio"
     },
     {
         id: "cartera_diversificada",
@@ -678,6 +830,7 @@ const mejorasGenerales = [
 
 function mostrarSeccion(nombre) {
     if (nombre === "finanzas") actualizarFinanzas();
+    if (nombre === "patrimonio") actualizarPatrimonio();
 
     const secciones = document.querySelectorAll(".panel-seccion");
     const botones = document.querySelectorAll(".menu-boton");
@@ -716,7 +869,7 @@ document.querySelectorAll(".menu-boton[data-seccion]").forEach(boton => {
 
 
 // ========================================
-// 10. FORMATO DE DINERO
+// 10. FORMATO DE DINERO Y NOTIFICACIONES
 // ========================================
 
 function formatoDinero(valor) {
@@ -741,6 +894,24 @@ function formatoDinero(valor) {
 
     return "$" + Math.floor(valor).toLocaleString("es-AR");
 
+}
+
+function mostrarToast(mensaje, tipo = "info") {
+    const contenedor = document.getElementById("notificaciones-toast");
+    if (!contenedor) {
+        alert(mensaje);
+        return;
+    }
+
+    const toast = document.createElement("div");
+    toast.className = `toast-item toast-${tipo}`;
+    toast.textContent = mensaje;
+    contenedor.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 400);
+    }, 3500);
 }
 
 
@@ -874,6 +1045,7 @@ function calcularMultiplicadorGeneral() {
 
     });
 
+    recalcularMultiplicadorRenacimiento();
     multiplicadorGeneral *= multiplicadorRenacimiento;
     actualizarBotonTrabajar();
 
@@ -924,7 +1096,6 @@ function contarEmpleados(negocio) {
 // ========================================
 
 function calcularTasaImpuestoEfectiva() {
-    // Escala progresiva según ingresos brutos por segundo
     let tasaBase = 0;
 
     if (ingresosBrutosPorSegundo >= 10000000) tasaBase = 0.22;
@@ -1003,12 +1174,10 @@ function calcularIngresos() {
 
     });
 
-    // Calcular impuestos sobre la ganancia antes de impuestos
     const baseImponible = Math.max(0, ingresosBrutosPorSegundo - gastosOperativosPorSegundo);
     const { tasaFinal } = calcularTasaImpuestoEfectiva();
     impuestosPorSegundo = baseImponible * tasaFinal;
 
-    // Calcular cuotas de préstamos activos
     prestamosActivos.forEach(p => {
         if (p.saldoRestante > 0) {
             cuotaPrestamosPorSegundo += Math.min(p.cuotaPorSegundo, p.saldoRestante);
@@ -1030,14 +1199,17 @@ function calcularIngresos() {
     actualizarBotonTrabajar();
 
 }
+
+
 // ========================================
-// 15. ACTUALIZAR DINERO EN PANTALLA
+// 15. ACTUALIZAR DINERO Y PRESTIGIO EN PANTALLA
 // ========================================
 
 function actualizarInterfazDinero() {
 
     const dineroElemento = document.getElementById("dinero");
     const ingresosElemento = document.getElementById("ingresos") || document.getElementById("ingresos-segundo");
+    const prestigioElemento = document.getElementById("prestigio");
 
     if (dineroElemento) {
         dineroElemento.textContent = formatoDinero(dinero);
@@ -1045,6 +1217,10 @@ function actualizarInterfazDinero() {
 
     if (ingresosElemento) {
         ingresosElemento.textContent = formatoDinero(ingresosPorSegundo) + "/s";
+    }
+
+    if (prestigioElemento) {
+        prestigioElemento.textContent = prestigio.toLocaleString("es-AR");
     }
 
 }
@@ -1124,7 +1300,9 @@ function solicitarPrestamo(indiceOpcion) {
         return;
     }
 
-    const totalADevolver = Math.round(opcion.monto * (1 + opcion.interes));
+    const descuentoPrestigio = obtenerDescuentoInteresPorPrestigio();
+    const interesEfectivo = opcion.interes * (1 - descuentoPrestigio);
+    const totalADevolver = Math.round(opcion.monto * (1 + interesEfectivo));
     const cuotaPorSegundo = totalADevolver / opcion.duracionSegundos;
 
     dinero += opcion.monto;
@@ -1147,6 +1325,8 @@ function solicitarPrestamo(indiceOpcion) {
     alert(
         "🏦 ¡Crédito aprobado!\n\n" +
         "Recibiste: " + formatoDinero(opcion.monto) + "\n" +
+        "Tasa aplicada: " + (interesEfectivo * 100).toFixed(1) + "%" +
+        (descuentoPrestigio > 0 ? " (Incluye -" + Math.round(descuentoPrestigio * 100) + "% por Prestigio)" : "") + "\n" +
         "Total a devolver: " + formatoDinero(totalADevolver) + " (" + formatoDineroDetallado(cuotaPorSegundo) + "/s)"
     );
 }
@@ -1228,17 +1408,16 @@ function actualizarFinanzas() {
     if (!contenedor) {
         contenedor = document.createElement("div");
         contenedor.id = "panel-finanzas-avanzado";
-        // Reemplaza las tarjetas viejas dentro de seccion-finanzas manteniendo el título
         const titulo = seccion.querySelector(".titulo");
         seccion.innerHTML = "";
         if (titulo) seccion.appendChild(titulo);
         seccion.appendChild(contenedor);
     }
 
-    // No re-renderizar si la sección está oculta para evitar parpadeos innecesarios
     if (seccion.hidden) return;
 
     const { tasaBase, reduccionEscudos, tasaFinal } = calcularTasaImpuestoEfectiva();
+    const descuentoPrestigio = obtenerDescuentoInteresPorPrestigio();
     const ganancia1Min = ingresosPorSegundo * 60;
     const ganancia10Min = ingresosPorSegundo * 600;
     const ganancia1Hora = ingresosPorSegundo * 3600;
@@ -1328,7 +1507,13 @@ function actualizarFinanzas() {
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
                 <div>
                     <h2 style="color:#f5c76b; font-size:20px; margin:0 0 4px 0;">🏦 Préstamos Bancarios</h2>
-                    <p style="color:#9ca3af; font-size:13px; margin:0;">Obtené capital inmediato para expandirte. Las cuotas se descuentan automáticamente por segundo.</p>
+                    <p style="color:#9ca3af; font-size:13px; margin:0;">
+                        Obtené capital inmediato. 
+                        ${descuentoPrestigio > 0
+                            ? `<span style="color:#4ade80;">✨ Bonificación por Prestigio: -${Math.round(descuentoPrestigio * 100)}% en intereses.</span>`
+                            : `✨ Acumulá 100+ de Prestigio en Patrimonio para reducir las tasas de interés.`
+                        }
+                    </p>
                 </div>
                 <div style="background:#111827; border:1px solid ${deudaTotalPendiente > 0 ? "#60a5fa" : "#374151"}; padding:8px 14px; border-radius:9px; font-size:12px; color:#d1d5db;">
                     Deuda total pendiente: <strong style="color:${deudaTotalPendiente > 0 ? "#60a5fa" : "#4ade80"};">${formatoDinero(deudaTotalPendiente)}</strong>
@@ -1377,7 +1562,8 @@ function actualizarFinanzas() {
                 ${opcionesPrestamos.map((op, i) => {
                     const desbloqueado = nivel >= op.nivelNecesario;
                     const activo = prestamosActivos.some(p => p.id === op.id && p.saldoRestante > 0);
-                    const totalDevolver = Math.round(op.monto * (1 + op.interes));
+                    const interesReal = op.interes * (1 - descuentoPrestigio);
+                    const totalDevolver = Math.round(op.monto * (1 + interesReal));
                     const cuota = totalDevolver / op.duracionSegundos;
 
                     return `
@@ -1388,7 +1574,7 @@ function actualizarFinanzas() {
                                     <span style="font-size:11px; color:${desbloqueado ? "#4ade80" : "#f87171"};">Niv. ${op.nivelNecesario}</span>
                                 </div>
                                 <p style="color:#ffffff; font-size:18px; font-weight:bold; margin:4px 0;">+${formatoDinero(op.monto)}</p>
-                                <p style="color:#9ca3af; font-size:12px; margin:2px 0;">Total a devolver: <strong>${formatoDinero(totalDevolver)}</strong> (+${Math.round(op.interes * 100)}%)</p>
+                                <p style="color:#9ca3af; font-size:12px; margin:2px 0;">Total a devolver: <strong>${formatoDinero(totalDevolver)}</strong> (+${(interesReal * 100).toFixed(1)}%)</p>
                                 <p style="color:#60a5fa; font-size:12px; margin:2px 0;">Cuota: <strong>${formatoDineroDetallado(cuota)}/s</strong> (${op.duracionSegundos}s)</p>
                             </div>
                             <button
@@ -1505,6 +1691,12 @@ function reclamarLogro(id) {
         ganarExperiencia(rec.xp);
     }
 
+    if (rec.prestigio) {
+        prestigio += rec.prestigio;
+        calcularMultiplicadorGeneral();
+        calcularIngresos();
+    }
+
     if (rec.empleado) {
         const neg = negocios[rec.empleado.negocio];
         if (neg) {
@@ -1529,6 +1721,7 @@ function reclamarLogro(id) {
     actualizarEstadisticas();
     actualizarTodoMercado();
     actualizarProgresion();
+    actualizarPatrimonio();
     guardarPartida();
     guardarInversiones();
 
@@ -1703,6 +1896,8 @@ function guardarPartida() {
         logrosReclamados,
         prestamosActivos,
         escudosFiscales: escudosFiscales.map(e => ({ comprado: e.comprado })),
+        prestigio,
+        inventarioPatrimonio,
 
         fechaGuardado: Date.now(),
 
@@ -1713,7 +1908,7 @@ function guardarPartida() {
             multiplicador: negocio.multiplicador,
             mejoraComprada: negocio.mejoraComprada,
             empleados: negocio.empleados,
-            gerente: negocio.gerente
+            gerentes: negocio.gerentes
 
         })),
 
@@ -1777,6 +1972,9 @@ function cargarPartida() {
         logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
         prestamosActivos = Array.isArray(partida.prestamosActivos) ? partida.prestamosActivos : [];
 
+        prestigio = partida.prestigio ?? 0;
+        inventarioPatrimonio = Array.isArray(partida.inventarioPatrimonio) ? partida.inventarioPatrimonio : [];
+
         if (Array.isArray(partida.escudosFiscales)) {
             partida.escudosFiscales.forEach((datos, i) => {
                 if (escudosFiscales[i]) {
@@ -1785,8 +1983,7 @@ function cargarPartida() {
             });
         }
 
-        multiplicadorRenacimiento =
-            1 + (renacimientos * 0.25);
+        recalcularMultiplicadorRenacimiento();
 
         partida.negocios.forEach((datos, indice) => {
 
@@ -1805,10 +2002,10 @@ function cargarPartida() {
                     ? datos.empleados
                     : [0, 0, 0, 0];
 
-            negocio.gerente =
-                Number.isInteger(datos.gerente)
-                    ? datos.gerente
-                    : -1;
+            negocio.gerentes =
+                Array.isArray(datos.gerentes)
+                    ? datos.gerentes
+                    : [false, false, false];
 
         });
 
@@ -2196,6 +2393,7 @@ function contratarGerente(indiceNegocio, indiceGerente) {
 
 }
 
+
 // ========================================
 // 26. MOSTRAR NEGOCIOS
 // ========================================
@@ -2397,8 +2595,12 @@ function actualizarRenacimiento() {
     const reqNivelEl = document.getElementById("req-renacimiento-nivel");
     const reqEmpresaEl = document.getElementById("req-renacimiento-empresa");
 
+    const bonoPrestigioPct = Math.round(obtenerBonoRenacimientoPorPrestigio() * 100);
+    const bonoTotalPct = (renacimientos * 25) + bonoPrestigioPct;
+
     if (bonificacion) {
-        bonificacion.textContent = "+" + (renacimientos * 25) + "%";
+        bonificacion.innerHTML = `+${bonoTotalPct}%` +
+            (bonoPrestigioPct > 0 ? ` <span style="font-size:13px; color:#f5c76b;">(+${bonoPrestigioPct}% por Prestigio)</span>` : "");
     }
 
     if (cantidad) {
@@ -2422,7 +2624,7 @@ function actualizarRenacimiento() {
 
     if (estado) {
         estado.textContent = puedeRenacer
-            ? "✅ ¡Cumplís todos los requisitos! Ya podés renacer y ganar +25% permanente."
+            ? "✅ ¡Cumplís todos los requisitos! Conservás tu Prestigio y tus 2 bienes más valiosos como Patrimonio Familiar."
             : "Completá todos los requisitos marcados en rojo para desbloquear el renacimiento.";
     }
 
@@ -2437,8 +2639,6 @@ function actualizarRenacimiento() {
 }
 
 function realizarRenacimiento() {
-    prestamosActivos = [];
-    escudosFiscales.forEach(e => { e.comprado = false; });
 
     const datos = cumpleRequisitosRenacimiento();
 
@@ -2449,15 +2649,30 @@ function realizarRenacimiento() {
 
     const confirmar = confirm(
         "¿Estás seguro de realizar el renacimiento #" + (renacimientos + 1) + "?\n\n" +
-        "Vas a perder tu dinero, negocios, empleados y mejoras.\n\n" +
+        "Vas a perder tu dinero, negocios, empleados y mejoras.\n" +
+        "Conservás tu ✨ Prestigio (" + prestigio + " pts) y hasta 2 bienes de lujo más valiosos como herencia.\n\n" +
         "A cambio, recibirás un multiplicador permanente del +25% en todos tus ingresos."
     );
 
     if (!confirmar) return;
 
-    renacimientos++;
+    if (subastaActiva) {
+        clearInterval(intervaloSubastaID);
+        inventarioPatrimonio.push(subastaActiva.bien);
+        subastaActiva = null;
+    }
 
-    multiplicadorRenacimiento = 1 + (renacimientos * 0.25);
+    // Herencia de Patrimonio: conserva los 2 bienes de mayor valor actual
+    if (inventarioPatrimonio.length > 2) {
+        inventarioPatrimonio.sort((a, b) => b.valorActual - a.valorActual);
+        inventarioPatrimonio = inventarioPatrimonio.slice(0, 2);
+    }
+
+    prestamosActivos = [];
+    escudosFiscales.forEach(e => { e.comprado = false; });
+
+    renacimientos++;
+    recalcularMultiplicadorRenacimiento();
 
     dinero = 100;
     dineroAcumulado = 100;
@@ -2491,13 +2706,14 @@ function realizarRenacimiento() {
     actualizarMejorasGenerales();
     actualizarRenacimiento();
     actualizarProgresion();
+    actualizarPatrimonio();
 
     guardarPartida();
 
     alert(
         "¡Renacimiento completado!\n\n" +
         "Renacimientos: " + renacimientos + "\n" +
-        "Nuevo multiplicador: x" + multiplicadorRenacimiento.toFixed(2)
+        "Nuevo multiplicador total (incluyendo Prestigio): x" + multiplicadorRenacimiento.toFixed(2)
     );
 
 }
@@ -2526,7 +2742,6 @@ function actualizarPersonal() {
 
     lista.style.cssText = "display:flex; flex-direction:column; gap:20px; width:100%;";
 
-    // 1. Barra de pestañas de empresas
     const barraPestanas = document.createElement("div");
     barraPestanas.className = "pestanas-empresas";
     barraPestanas.style.cssText = "display:flex; flex-wrap:wrap; gap:8px; background:#151b27; padding:14px; border-radius:12px; border:1px solid #374151;";
@@ -2564,7 +2779,6 @@ function actualizarPersonal() {
 
     lista.appendChild(barraPestanas);
 
-    // 2. Panel de la empresa seleccionada
     const negocio = negocios[empresaPersonalSeleccionada];
     if (!negocio) return;
 
@@ -2589,7 +2803,6 @@ function actualizarPersonal() {
 
     panel.innerHTML = `
 
-        <!-- Encabezado de la empresa -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-bottom:1px solid #374151; padding-bottom:16px;">
             <div>
                 <h3 style="color:#f5c76b; font-size:22px; margin:0 0 4px 0;">${negocio.nombre}</h3>
@@ -2605,7 +2818,6 @@ function actualizarPersonal() {
             </div>
         </div>
 
-        <!-- Barra compacta de selector de lote -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <h4 style="color:#ffffff; font-size:16px; margin:0;">👷 Plantilla de empleados</h4>
 
@@ -2628,7 +2840,6 @@ function actualizarPersonal() {
             </div>
         </div>
 
-        <!-- Lista horizontal de empleados (Opción B) -->
         <div style="display:flex; flex-direction:column; gap:10px;">
 
             ${tiposEmpleados.map((empleado, i) => {
@@ -2651,7 +2862,6 @@ function actualizarPersonal() {
                 return `
                     <div style="background:#111827; border:1px solid ${lleno ? "#66512e" : puedePagar ? "#374151" : "#262f3f"}; border-radius:11px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
 
-                        <!-- Info izquierda -->
                         <div style="flex:1 1 260px; min-width:220px;">
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
                                 <strong style="color:#f5c76b; font-size:16px;">${empleado.nombre}</strong>
@@ -2673,7 +2883,6 @@ function actualizarPersonal() {
                             </div>
                         </div>
 
-                        <!-- Botón derecha -->
                         <div style="flex:0 0 auto;">
                             <button
                                 type="button"
@@ -2696,7 +2905,6 @@ function actualizarPersonal() {
 
         </div>
 
-        <!-- Gerencia empresarial -->
         <div style="border-top:1px solid #374151; padding-top:18px;">
             <h4 style="color:#ffffff; font-size:16px; margin:0 0 12px 0;">💼 Gerencia empresarial</h4>
 
@@ -2779,6 +2987,7 @@ function actualizarPersonal() {
     lista.appendChild(panel);
 
 }
+
 
 // ========================================
 // 30. COMPRAR MEJORAS GENERALES
@@ -3863,14 +4072,336 @@ window.addEventListener("resize", () => {
 
 
 // ========================================
-// 51. COMPATIBILIDAD CON INTERFAZ
+// 51. SISTEMA DE PATRIMONIO, LUJO Y SUBASTAS
 // ========================================
 
-function crearInterfazInversiones() {
+function comprarBienPatrimonio(id) {
+    const item = CATALOGO_LUJO.find(x => x.id === id);
+    if (!item) return;
 
-    actualizarTodoMercado();
+    if (dinero < item.precioBase) {
+        mostrarToast("❌ No tenés suficiente capital para adquirir este bien.", "error");
+        return;
+    }
 
+    dinero -= item.precioBase;
+
+    const nuevoBien = {
+        uid: Date.now() + Math.floor(Math.random() * 10000),
+        ...item,
+        precioCompra: item.precioBase,
+        valorActual: Math.round(item.precioBase * 0.85),
+        ciclos: 0,
+        restaurado: false
+    };
+
+    inventarioPatrimonio.push(nuevoBien);
+    prestigio += item.prestigio;
+
+    ganarExperiencia(experienciaPorCompra(item.precioBase, 0.35));
+    calcularMultiplicadorGeneral();
+    calcularIngresos();
+    actualizarInterfazDinero();
+    actualizarPatrimonio();
+    actualizarProgresion();
+    guardarPartida();
+
+    mostrarToast(`✅ Adquiriste ${item.nombre} (+${item.prestigio} Prestigio)`, "exito");
 }
+
+function restaurarBienPatrimonio(uid) {
+    const bien = inventarioPatrimonio.find(x => x.uid === uid);
+    if (!bien || bien.restaurado) return;
+
+    if (dinero < bien.costoRestauracion) {
+        mostrarToast("❌ Capital insuficiente para restaurar este bien.", "error");
+        return;
+    }
+
+    dinero -= bien.costoRestauracion;
+    bien.restaurado = true;
+    bien.valorActual = Math.round(bien.valorActual * bien.multRestaurado);
+
+    const bonoPrestigio = Math.round(bien.prestigio * 0.5);
+    prestigio += bonoPrestigio;
+
+    ganarExperiencia(experienciaPorCompra(bien.costoRestauracion, 0.4));
+    calcularMultiplicadorGeneral();
+    calcularIngresos();
+    actualizarInterfazDinero();
+    actualizarPatrimonio();
+    actualizarProgresion();
+    guardarPartida();
+
+    mostrarToast(`✨ ¡${bien.nombre} restaurado! Tasación: ${formatoDinero(bien.valorActual)} (+${bonoPrestigio} Prestigio)`, "exito");
+}
+
+function prepararSubasta(uid) {
+    if (subastaActiva) {
+        mostrarToast("⚠️ Ya hay una subasta en vivo en curso.", "error");
+        return;
+    }
+
+    const index = inventarioPatrimonio.findIndex(x => x.uid === uid);
+    if (index === -1) return;
+
+    const bien = inventarioPatrimonio[index];
+    const multMercado = tendenciaMercadoLujo[bien.tipo] || 1.0;
+
+    const reservaSugerida = Math.round(bien.valorActual * 0.9);
+    const entrada = prompt(
+        `Vas a subastar: ${bien.nombre}\n` +
+        `Tasación actual: ${formatoDinero(bien.valorActual)} (Tendencia mercado: ${multMercado.toFixed(2)}x)\n\n` +
+        `Ingresá el PRECIO MÍNIMO DE RESERVA (si no se alcanza, vuelve a tu colección con 3% de multa):`,
+        reservaSugerida
+    );
+
+    if (entrada === null) return;
+    const precioReserva = Math.max(0, parseInt(entrada, 10) || 0);
+
+    inventarioPatrimonio.splice(index, 1);
+
+    const techoPostores = Math.round(bien.valorActual * multMercado * (0.95 + Math.random() * 0.45));
+
+    subastaActiva = {
+        bien,
+        ofertaActual: Math.round(bien.valorActual * 0.65),
+        precioReserva,
+        techoPostores,
+        tiempo: 15,
+        postor: "Precio Base",
+        impulsada: false
+    };
+
+    actualizarPatrimonio();
+    actualizarUISubasta();
+
+    intervaloSubastaID = setInterval(() => {
+        if (!subastaActiva) {
+            clearInterval(intervaloSubastaID);
+            return;
+        }
+
+        subastaActiva.tiempo -= 1;
+
+        if (subastaActiva.ofertaActual < subastaActiva.techoPostores && Math.random() > 0.3) {
+            const salto = Math.max(500, Math.round(subastaActiva.bien.valorActual * (0.04 + Math.random() * 0.07)));
+            subastaActiva.ofertaActual += salto;
+            subastaActiva.postor = elegirNombreMagnate();
+
+            if (subastaActiva.tiempo <= 3) subastaActiva.tiempo += 2;
+        }
+
+        actualizarUISubasta();
+
+        if (subastaActiva.tiempo <= 0) {
+            clearInterval(intervaloSubastaID);
+            cerrarSubasta();
+        }
+    }, 1000);
+}
+
+function impulsarSubastaPrestigio() {
+    if (!subastaActiva) return;
+
+    if (subastaActiva.impulsada) {
+        mostrarToast("⚠️ Ya impulsaste esta subasta.", "error");
+        return;
+    }
+
+    if (prestigio < 10) {
+        mostrarToast("❌ Necesitás al menos 10 puntos de Prestigio.", "error");
+        return;
+    }
+
+    prestigio -= 10;
+    subastaActiva.impulsada = true;
+    subastaActiva.techoPostores = Math.round(subastaActiva.techoPostores * 1.28);
+    subastaActiva.tiempo += 3;
+
+    calcularMultiplicadorGeneral();
+    calcularIngresos();
+    actualizarInterfazDinero();
+    actualizarUISubasta();
+    actualizarPatrimonio();
+
+    mostrarToast("✨ ¡Tu prestigio atrajo postores millonarios a la sala!", "exito");
+}
+
+function cerrarSubasta() {
+    if (!subastaActiva) return;
+
+    const sub = subastaActiva;
+    const comision = 0.07;
+
+    if (sub.ofertaActual >= sub.precioReserva) {
+        const neto = Math.round(sub.ofertaActual * (1 - comision));
+        dinero += neto;
+        dineroAcumulado += neto;
+
+        const gananciaReal = neto - sub.bien.precioCompra;
+        const signo = gananciaReal >= 0 ? "+" : "";
+
+        mostrarToast(
+            `🔨 ¡VENDIDO a ${sub.postor} por ${formatoDinero(neto)}! (Balance: ${signo}${formatoDinero(gananciaReal)})`,
+            "exito"
+        );
+    } else {
+        const multa = Math.round(sub.bien.valorActual * 0.03);
+        dinero = Math.max(0, dinero - multa);
+        inventarioPatrimonio.push(sub.bien);
+
+        mostrarToast(
+            `📉 Subasta desierta: no alcanzó tu reserva. Multa pagada: ${formatoDinero(multa)}`,
+            "error"
+        );
+    }
+
+    subastaActiva = null;
+    actualizarInterfazDinero();
+    actualizarPatrimonio();
+    guardarPartida();
+}
+
+function elegirNombreMagnate() {
+    const postores = [
+        "Fondo Soberano Apex",
+        "Coleccionista de Mónaco",
+        "Magnate de Silicon Valley",
+        "Consorcio Suizo",
+        "Jeque Al-Mansoor",
+        "Galería Privada Milán"
+    ];
+    return postores[Math.floor(Math.random() * postores.length)];
+}
+
+function ejecutarCicloPatrimonio() {
+    let costoMantenimiento = 0;
+
+    inventarioPatrimonio.forEach(bien => {
+        costoMantenimiento += bien.mantenimiento;
+        bien.ciclos += 1;
+        bien.valorActual = Math.round(bien.valorActual * (1 + bien.apreciacion));
+    });
+
+    if (costoMantenimiento > 0) {
+        dinero = Math.max(0, dinero - costoMantenimiento);
+        actualizarInterfazDinero();
+    }
+
+    if (Math.random() < 0.25) {
+        tendenciaMercadoLujo.auto = Number((0.85 + Math.random() * 0.5).toFixed(2));
+        tendenciaMercadoLujo.propiedad = Number((0.85 + Math.random() * 0.5).toFixed(2));
+        tendenciaMercadoLujo.especial = Number((0.9 + Math.random() * 0.55).toFixed(2));
+    }
+
+    const secPatrimonio = document.getElementById("seccion-patrimonio");
+    if (secPatrimonio && !secPatrimonio.hidden) {
+        actualizarPatrimonio();
+    }
+}
+
+function actualizarUISubasta() {
+    const panel = document.getElementById("panel-subasta-activa");
+    if (!panel) return;
+
+    if (!subastaActiva) {
+        panel.hidden = true;
+        return;
+    }
+
+    panel.hidden = false;
+    document.getElementById("subasta-nombre").textContent = `${subastaActiva.bien.icono} ${subastaActiva.bien.nombre}`;
+    document.getElementById("subasta-tiempo").textContent = `${subastaActiva.tiempo}s`;
+    document.getElementById("subasta-oferta").textContent = formatoDinero(subastaActiva.ofertaActual);
+    document.getElementById("subasta-postor").textContent = subastaActiva.postor;
+    document.getElementById("subasta-reserva").textContent = formatoDinero(subastaActiva.precioReserva);
+}
+
+function actualizarPatrimonio() {
+    const valorTotal = inventarioPatrimonio.reduce((acc, b) => acc + b.valorActual, 0);
+    const mantTotal = inventarioPatrimonio.reduce((acc, b) => acc + b.mantenimiento, 0);
+
+    const elValorTotal = document.getElementById("valor-patrimonio-total");
+    if (elValorTotal) elValorTotal.textContent = formatoDinero(valorTotal);
+
+    const elPrestigioPanel = document.getElementById("prestigio-panel");
+    if (elPrestigioPanel) elPrestigioPanel.textContent = `${prestigio.toLocaleString("es-AR")} pts`;
+
+    const elMant = document.getElementById("mantenimiento-patrimonio");
+    if (elMant) elMant.textContent = `${formatoDinero(mantTotal)}/10s`;
+
+    const elTend = document.getElementById("tendencia-lujo-resumen");
+    if (elTend) {
+        elTend.textContent = `${tendenciaMercadoLujo.auto}x / ${tendenciaMercadoLujo.propiedad}x`;
+    }
+
+    const contCatalogo = document.getElementById("lista-catalogo-lujo");
+    if (contCatalogo) {
+        const filtrados = CATALOGO_LUJO.filter(item =>
+            filtroPatrimonioActual === "todos" || item.tipo === filtroPatrimonioActual
+        );
+
+        contCatalogo.innerHTML = filtrados.map(item => `
+            <div class="tarjeta-negocio tarjeta-lujo">
+                <div class="lujo-cabecera">
+                    <h3>${item.icono} ${item.nombre}</h3>
+                    <span class="badge-rareza badge-${item.rareza.toLowerCase().replace(/\s+/g, "-")}">${item.rareza}</span>
+                </div>
+                <p>📈 Apreciación: <strong>+${(item.apreciacion * 100).toFixed(1)}%</strong> cada 10s</p>
+                <p>✨ Prestigio: <strong>+${item.prestigio} pts</strong> | 🔧 Mant.: ${formatoDinero(item.mantenimiento)}/10s</p>
+                <button type="button" ${dinero < item.precioBase ? "disabled" : ""} onclick="comprarBienPatrimonio('${item.id}')">
+                    💳 Comprar por ${formatoDinero(item.precioBase)}
+                </button>
+            </div>
+        `).join("");
+    }
+
+    const contInventario = document.getElementById("lista-inventario-lujo");
+    if (contInventario) {
+        if (inventarioPatrimonio.length === 0) {
+            contInventario.innerHTML = `<p style="opacity: 0.7;">Todavía no compraste vehículos ni propiedades de lujo.</p>`;
+        } else {
+            contInventario.innerHTML = inventarioPatrimonio.map(bien => {
+                const diferencia = bien.valorActual - bien.precioCompra;
+                const colorDif = diferencia >= 0 ? "#4ade80" : "#f87171";
+                const signoDif = diferencia >= 0 ? "+" : "";
+
+                return `
+                    <div class="tarjeta-negocio tarjeta-lujo">
+                        <div class="lujo-cabecera">
+                            <h3>${bien.icono} ${bien.nombre} ${bien.restaurado ? "⭐" : ""}</h3>
+                            <span class="badge-rareza">${bien.restaurado ? "Restaurado" : "Original"}</span>
+                        </div>
+                        <p>Pagado: ${formatoDinero(bien.precioCompra)} | Retenido: ${bien.ciclos * 10}s</p>
+                        <p>Tasación actual: <strong>${formatoDinero(bien.valorActual)}</strong> 
+                           <span style="color:${colorDif}; font-size:0.9em;">(${signoDif}${formatoDinero(diferencia)})</span>
+                        </p>
+                        <div class="acciones-inventario-lujo">
+                            ${!bien.restaurado ? `
+                                <button type="button" class="btn-restaurar" ${dinero < bien.costoRestauracion ? "disabled" : ""} onclick="restaurarBienPatrimonio(${bien.uid})">
+                                    🛠️ Restaurar (${formatoDinero(bien.costoRestauracion)})
+                                </button>
+                            ` : `<button type="button" disabled>✅ Pieza de Colección</button>`}
+                            <button type="button" class="btn-subastar" onclick="prepararSubasta(${bien.uid})">
+                                🔨 Subastar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+    }
+}
+
+document.querySelectorAll(".boton-filtro-lujo").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".boton-filtro-lujo").forEach(b => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        filtroPatrimonioActual = btn.dataset.filtro;
+        actualizarPatrimonio();
+    });
+});
 
 
 // ========================================
@@ -3904,6 +4435,8 @@ function iniciarJuego() {
     actualizarProgresion();
 
     actualizarTodoMercado();
+
+    actualizarPatrimonio();
 
     console.log("Imperio Económico iniciado correctamente.");
 
@@ -3957,7 +4490,7 @@ setInterval(() => {
 
 
 // ========================================
-// 55. TEMPORIZADORES DEL MERCADO
+// 55. TEMPORIZADORES DEL MERCADO Y PATRIMONIO
 // ========================================
 
 setInterval(() => {
@@ -3970,6 +4503,7 @@ setInterval(() => {
 setInterval(() => {
 
     actualizarCotizaciones();
+    ejecutarCicloPatrimonio();
 
 }, 10000);
 
@@ -4018,15 +4552,13 @@ function iniciarMenuInicio() {
     }
 
     if (btnNuevaPartida) {
-        prestamosActivos = [];
-    escudosFiscales.forEach(e => { e.comprado = false; });
         btnNuevaPartida.addEventListener("click", () => {
             const hayGuardado = Boolean(localStorage.getItem("imperioEconomico"));
 
             if (hayGuardado) {
                 const confirmar = confirm(
                     "¿Estás seguro de empezar una nueva partida?\n\n" +
-                    "Se borrará todo tu progreso actual (dinero, empresas, niveles y renacimientos)."
+                    "Se borrará todo tu progreso actual (dinero, empresas, niveles, patrimonio y renacimientos)."
                 );
                 if (!confirmar) return;
             }
@@ -4043,6 +4575,10 @@ function iniciarMenuInicio() {
             multiplicadorRenacimiento = 1;
             etapaActual = 1;
             logrosReclamados = [];
+            prestamosActivos = [];
+            escudosFiscales.forEach(e => { e.comprado = false; });
+            prestigio = 0;
+            inventarioPatrimonio = [];
             gananciasInversiones = 0;
             gananciasRealizadas = 0;
             operacionesMercado = 0;
@@ -4080,6 +4616,7 @@ function iniciarMenuInicio() {
             actualizarRenacimiento();
             actualizarProgresion();
             actualizarTodoMercado();
+            actualizarPatrimonio();
 
             guardarPartida();
             guardarInversiones();

@@ -2013,7 +2013,7 @@ function realizarRenacimiento() {
 
 
 // ========================================
-// 29. MOSTRAR PERSONAL (PESTAÑAS + COMPRA MÚLTIPLE)
+// 29. MOSTRAR PERSONAL (DISEÑO LISTA RR.HH. HORIZONTAL)
 // ========================================
 
 let empresaPersonalSeleccionada = 0;
@@ -2033,12 +2033,12 @@ function actualizarPersonal() {
 
     lista.innerHTML = "";
 
-    lista.style.display = "flex";
-    lista.style.flexDirection = "column";
-    lista.style.gap = "20px";
+    lista.style.cssText = "display:flex; flex-direction:column; gap:20px; width:100%;";
 
+    // 1. Barra de pestañas de empresas
     const barraPestanas = document.createElement("div");
     barraPestanas.className = "pestanas-empresas";
+    barraPestanas.style.cssText = "display:flex; flex-wrap:wrap; gap:8px; background:#151b27; padding:14px; border-radius:12px; border:1px solid #374151;";
 
     negocios.forEach((negocio, indice) => {
         const activa = indice === empresaPersonalSeleccionada;
@@ -2046,9 +2046,21 @@ function actualizarPersonal() {
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `pestana-empresa ${activa ? "activa" : ""} ${!comprada ? "bloqueada" : ""}`;
+        btn.style.cssText = `
+            width:auto;
+            margin:0;
+            padding:9px 14px;
+            border-radius:8px;
+            font-size:13px;
+            font-weight:bold;
+            cursor:pointer;
+            border:1px solid ${activa ? "#f5c76b" : "#374151"};
+            background:${activa ? "#d6a84f" : "#1f2937"};
+            color:${activa ? "#111827" : "#e5e7eb"};
+            opacity:${comprada ? "1" : "0.55"};
+        `;
         btn.innerHTML = comprada
-            ? `${negocio.nombre} <span class="badge-unidades">(${negocio.cantidad})</span>`
+            ? `${negocio.nombre} <span style="opacity:0.8; font-size:12px;">(${negocio.cantidad})</span>`
             : `🔒 ${negocio.nombre}`;
 
         btn.addEventListener("click", () => {
@@ -2061,56 +2073,62 @@ function actualizarPersonal() {
 
     lista.appendChild(barraPestanas);
 
+    // 2. Panel de la empresa seleccionada
     const negocio = negocios[empresaPersonalSeleccionada];
     if (!negocio) return;
 
     const panel = document.createElement("div");
-    panel.className = "panel-empresa-personal";
+    panel.style.cssText = "background:#1f2937; border:1px solid #374151; border-radius:14px; padding:24px; display:flex; flex-direction:column; gap:20px;";
 
     if (negocio.cantidad === 0) {
         panel.innerHTML = `
-            <div class="empresa-bloqueada-aviso">
-                <h3>🔒 ${negocio.nombre}</h3>
-                <p>Todavía no compraste ninguna unidad de este negocio.</p>
-                <p>Nivel necesario para desbloquearlo: <strong>${negocio.nivelNecesario}</strong></p>
+            <div style="text-align:center; padding:30px 15px;">
+                <h3 style="color:#f5c76b; font-size:22px; margin-bottom:8px;">🔒 ${negocio.nombre}</h3>
+                <p style="color:#d1d5db; margin-bottom:6px;">Todavía no compraste ninguna unidad de este negocio.</p>
+                <p style="color:#9ca3af;">Nivel necesario para desbloquearlo: <strong style="color:#f5c76b;">${negocio.nivelNecesario}</strong></p>
             </div>
         `;
         lista.appendChild(panel);
         return;
     }
 
-    const gerenteActual = tiposGerentes[negocio.gerente];
     const limitePorTipo = obtenerLimiteEmpleados(negocio);
+    const totalPlantilla = contarEmpleados(negocio);
+    const capacidadTotal = limitePorTipo * tiposEmpleados.length;
 
     panel.innerHTML = `
 
-        <div class="encabezado-empresa-personal">
+        <!-- Encabezado de la empresa -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-bottom:1px solid #374151; padding-bottom:16px;">
             <div>
-                <h3>${negocio.nombre}</h3>
-                <p>${negocio.descripcion}</p>
+                <h3 style="color:#f5c76b; font-size:22px; margin:0 0 4px 0;">${negocio.nombre}</h3>
+                <p style="color:#9ca3af; font-size:13px; margin:0;">${negocio.descripcion}</p>
             </div>
-            <div class="resumen-capacidad-personal">
-                <span>Unidades activas: <strong>${negocio.cantidad}</strong></span>
-                <span>Límite por puesto: <strong>${limitePorTipo}</strong></span>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <div style="background:#111827; border:1px solid #374151; padding:8px 14px; border-radius:9px; font-size:12px; color:#d1d5db;">
+                    Sucursales: <strong style="color:#f5c76b;">${negocio.cantidad}</strong>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; padding:8px 14px; border-radius:9px; font-size:12px; color:#d1d5db;">
+                    Plantilla total: <strong style="color:#4ade80;">${totalPlantilla} / ${capacidadTotal}</strong>
+                </div>
             </div>
         </div>
 
-        <hr>
+        <!-- Barra compacta de selector de lote -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <h4 style="color:#ffffff; font-size:16px; margin:0;">👷 Plantilla de empleados</h4>
 
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
-            <h4 style="margin:0;">👷 Plantilla de empleados</h4>
-
-            <div class="selector-compras-personal" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px; background:#172033; border:1px solid #b88a35; border-radius:10px; color:#f5c76b;">
-                <span style="font-size:12px; font-weight:bold; letter-spacing:0.4px;">EMPLEADOS POR COMPRA:</span>
+            <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; background:#111827; border:1px solid #b88a35; border-radius:9px; padding:6px 10px;">
+                <span style="font-size:11px; font-weight:bold; color:#f5c76b; margin-right:4px;">CONTRATAR:</span>
                 ${["1", "10", "100", "max"].map(val => {
                     const activo = String(cantidadContratacionEmpleados) === val;
-                    const etiqueta = val === "max" ? "MÁXIMO" : "x" + val;
+                    const etiqueta = val === "max" ? "MÁX" : "x" + val;
                     return `
                         <button
                             type="button"
                             class="boton-cantidad-personal"
                             data-cantidad="${val}"
-                            style="padding:7px 13px; border:1px solid #b88a35; border-radius:7px; cursor:pointer; font-weight:bold; font-size:12px; background:${activo ? "#b88a35" : "#263449"}; color:${activo ? "#111827" : "#ffffff"};"
+                            style="width:auto; margin:0; padding:6px 11px; border:1px solid #b88a35; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12px; background:${activo ? "#b88a35" : "#1f2937"}; color:${activo ? "#111827" : "#ffffff"};"
                         >
                             ${etiqueta}
                         </button>
@@ -2119,13 +2137,15 @@ function actualizarPersonal() {
             </div>
         </div>
 
-        <div class="empleados">
+        <!-- Lista horizontal de empleados (Opción B) -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
 
             ${tiposEmpleados.map((empleado, i) => {
 
                 const contratadosTipo = negocio.empleados[i];
                 const lleno = contratadosTipo >= limitePorTipo;
                 const espacioRestante = Math.max(0, limitePorTipo - contratadosTipo);
+                const porcentajeCupo = Math.min(100, Math.round((contratadosTipo / limitePorTipo) * 100));
 
                 const cantidadVisual = lleno
                     ? 0
@@ -2138,40 +2158,46 @@ function actualizarPersonal() {
                 const sueldoReal = empleado.sueldo * multiplicadorSueldos;
 
                 return `
-                    <div class="empleado">
+                    <div style="background:#111827; border:1px solid ${lleno ? "#66512e" : puedePagar ? "#374151" : "#262f3f"}; border-radius:11px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
 
-                        <h4>${empleado.nombre}</h4>
+                        <!-- Info izquierda -->
+                        <div style="flex:1 1 260px; min-width:220px;">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+                                <strong style="color:#f5c76b; font-size:16px;">${empleado.nombre}</strong>
+                                <span style="background:#123b2b; color:#4ade80; border:1px solid #166534; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:20px;">
+                                    +${Math.round(empleado.bonificacion * 100)}% producción
+                                </span>
+                                <span style="color:#9ca3af; font-size:12px;">
+                                    Sueldo: ${formatoDineroDetallado(sueldoReal)}/s
+                                </span>
+                            </div>
 
-                        <p>Contratados: <strong>${contratadosTipo} / ${limitePorTipo}</strong></p>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="flex:1; max-width:240px; height:7px; background:#1f2937; border-radius:99px; overflow:hidden;">
+                                    <div style="width:${porcentajeCupo}%; height:100%; background:${lleno ? "#f5c76b" : "#4ade80"};"></div>
+                                </div>
+                                <span style="font-size:12px; color:#d1d5db;">
+                                    <strong>${contratadosTipo}</strong> / ${limitePorTipo}
+                                </span>
+                            </div>
+                        </div>
 
-                        <p>
-                            Bonificación:
-                            <strong style="color:#4ade80;">+${Math.round(empleado.bonificacion * 100)}%</strong>
-                        </p>
-
-                        <p>
-                            Sueldo:
-                            ${formatoDineroDetallado(sueldoReal)}/s
-                        </p>
-
-                        <p>
-                            Costo (${lleno ? "0" : "x" + cantidadVisual}):
-                            <strong>${lleno ? "-" : formatoDinero(costoLote)}</strong>
-                        </p>
-
-                        <button
-                            class="contratar"
-                            data-empleado="${i}"
-                            ${lleno || !puedePagar ? "disabled" : ""}
-                        >
-                            ${
-                                lleno
-                                ? "LÍMITE ALCANZADO"
-                                : !puedePagar
-                                ? "SIN FONDOS"
-                                : `CONTRATAR x${cantidadVisual}`
-                            }
-                        </button>
+                        <!-- Botón derecha -->
+                        <div style="flex:0 0 auto;">
+                            <button
+                                type="button"
+                                class="contratar"
+                                data-empleado="${i}"
+                                ${lleno || !puedePagar ? "disabled" : ""}
+                                style="width:auto; min-width:195px; margin:0; padding:11px 16px; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:${puedePagar ? "pointer" : "not-allowed"}; background:${lleno ? "#2b2416" : puedePagar ? "#d6a84f" : "#374151"}; color:${lleno ? "#f5c76b" : puedePagar ? "#111827" : "#9ca3af"};"
+                            >
+                                ${
+                                    lleno
+                                    ? "✔ CUPO COMPLETO"
+                                    : `CONTRATAR x${cantidadVisual} • ${formatoDinero(costoLote)}`
+                                }
+                            </button>
+                        </div>
 
                     </div>
                 `;
@@ -2179,110 +2205,56 @@ function actualizarPersonal() {
 
         </div>
 
-        <hr>
-<h4>💼 Gerencia empresarial</h4>
+        <!-- Gerencia empresarial -->
+        <div style="border-top:1px solid #374151; padding-top:18px;">
+            <h4 style="color:#ffffff; font-size:16px; margin:0 0 12px 0;">💼 Gerencia empresarial</h4>
 
-        <div class="gerentes">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
 
-            ${tiposGerentes.map((gerente, i) => {
+                ${tiposGerentes.map((gerente, i) => {
 
-                const contratado = Array.isArray(negocio.gerentes) && negocio.gerentes[i];
-                const puedePagar = !contratado && dinero >= gerente.precio;
+                    const usaArrayGerentes = Array.isArray(negocio.gerentes);
+                    const contratado = usaArrayGerentes
+                        ? Boolean(negocio.gerentes[i])
+                        : negocio.gerente === i;
+                    const bloqueadoJerarquia = !usaArrayGerentes && negocio.gerente > i;
+                    const deshabilitado = usaArrayGerentes
+                        ? (contratado || dinero < gerente.precio)
+                        : (negocio.gerente >= i || dinero < gerente.precio);
 
-                return `
+                    return `
+                        <div style="background:#111827; border:1px solid ${contratado ? "#4ade80" : "#374151"}; border-radius:11px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                            <div>
+                                <strong style="display:block; color:#f5c76b; font-size:15px; margin-bottom:6px;">${gerente.nombre}</strong>
+                                <p style="color:#d1d5db; font-size:12px; margin:0 0 4px 0;">
+                                    Bonificación: <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
+                                </p>
+                                <p style="color:#9ca3af; font-size:12px; margin:0;">
+                                    Sueldo: ${formatoDineroDetallado(gerente.sueldo * multiplicadorSueldos)}/s
+                                </p>
+                            </div>
 
-                    <div class="gerente">
+                            <button
+                                type="button"
+                                class="contratar-gerente"
+                                data-gerente="${i}"
+                                ${deshabilitado ? "disabled" : ""}
+                                style="width:100%; margin:0; padding:10px; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:${deshabilitado ? "not-allowed" : "pointer"}; background:${contratado ? "#123b2b" : !deshabilitado ? "#d6a84f" : "#374151"}; color:${contratado ? "#4ade80" : !deshabilitado ? "#111827" : "#9ca3af"};"
+                            >
+                                ${
+                                    contratado
+                                    ? "✅ CONTRATADO"
+                                    : bloqueadoJerarquia
+                                    ? "CATEGORÍA SUPERADA"
+                                    : `CONTRATAR • ${formatoDinero(gerente.precio)}`
+                                }
+                            </button>
+                        </div>
+                    `;
 
-                        <h4>${gerente.nombre}</h4>
+                }).join("")}
 
-                        <p>
-                            Bonificación:
-                            <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
-                        </p>
-
-                        <p>
-                            Sueldo:
-                            ${formatoDineroDetallado(gerente.sueldo * multiplicadorSueldos)}/s
-                        </p>
-
-                        <p>
-                            Contratación:
-                            <strong>${formatoDinero(gerente.precio)}</strong>
-                        </p>
-
-                        <button
-                            class="contratar-gerente"
-                            data-gerente="${i}"
-                            ${contratado || !puedePagar ? "disabled" : ""}
-                        >
-                            ${
-                                contratado
-                                ? "✅ CONTRATADO"
-                                : !puedePagar
-                                ? "SIN FONDOS"
-                                : "CONTRATAR GERENTE"
-                            }
-                        </button>
-
-                    </div>
-
-                `;
-
-            }).join("")}
-
-        </div>
-
-        <div class="gerentes">
-
-            ${tiposGerentes.map((gerente, i) => {
-
-                const contratado = negocio.gerente === i;
-                const categoriaSuperada = negocio.gerente > i;
-                const puedeAscender = negocio.gerente >= 0 && i > negocio.gerente;
-
-                return `
-
-                    <div class="gerente">
-
-                        <h4>${gerente.nombre}</h4>
-
-                        <p>
-                            Bonificación:
-                            <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
-                        </p>
-
-                        <p>
-                            Sueldo:
-                            ${formatoDineroDetallado(gerente.sueldo * multiplicadorSueldos)}/s
-                        </p>
-
-                        <p>
-                            Contratación:
-                            <strong>${formatoDinero(gerente.precio)}</strong>
-                        </p>
-
-                        <button
-                            class="contratar-gerente"
-                            data-gerente="${i}"
-                            ${negocio.gerente >= i ? "disabled" : ""}
-                        >
-                            ${
-                                contratado
-                                ? "GERENTE ACTUAL"
-                                : categoriaSuperada
-                                ? "CATEGORÍA SUPERADA"
-                                : puedeAscender
-                                ? "ASCENDER GERENTE"
-                                : "CONTRATAR GERENTE"
-                            }
-                        </button>
-
-                    </div>
-
-                `;
-
-            }).join("")}
-
+            </div>
         </div>
 
     `;
@@ -2316,7 +2288,6 @@ function actualizarPersonal() {
     lista.appendChild(panel);
 
 }
-
 
 // ========================================
 // 30. COMPRAR MEJORAS GENERALES

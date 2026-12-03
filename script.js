@@ -812,8 +812,23 @@ function actualizarFinanzas() {
 
 
 // ========================================
-// 18. ACTUALIZAR PROGRESIÓN Y RECLAMAR LOGROS
+// 18. ACTUALIZAR PROGRESIÓN Y RECLAMAR LOGROS (DISEÑO PREMIUM)
 // ========================================
+
+let filtroLogrosActual = "todos";
+
+function obtenerProgresoNumericoLogro(logro) {
+    // Extrae "actual / total" del texto de progreso para dibujar la barra visual
+    const texto = logro.progresoTexto();
+    const coincidencia = texto.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/);
+    if (!coincidencia) return logro.condicion() ? 100 : 0;
+
+    const actual = parseFloat(coincidencia[1].replace(",", "."));
+    const total = parseFloat(coincidencia[2].replace(",", "."));
+    if (!total || total <= 0) return 0;
+
+    return Math.min(100, Math.max(0, Math.round((actual / total) * 100)));
+}
 
 function reclamarLogro(id) {
 
@@ -837,7 +852,6 @@ function reclamarLogro(id) {
     if (rec.empleado) {
         const neg = negocios[rec.empleado.negocio];
         if (neg) {
-            // Si aún no tenía unidades de ese negocio, le da 1 base para que los empleados produzcan
             if (neg.cantidad === 0) neg.cantidad = 1;
             neg.empleados[rec.empleado.tipo] += rec.empleado.cantidad;
         }
@@ -876,52 +890,132 @@ function actualizarProgresion() {
 
     const completadosCount = logrosEmpresariales.filter(l => logrosReclamados.includes(l.id)).length;
     const listosParaReclamar = logrosEmpresariales.filter(l => !logrosReclamados.includes(l.id) && l.condicion()).length;
+    const porcentajeTotal = Math.round((completadosCount / logrosEmpresariales.length) * 100);
 
+    contenedor.style.cssText = "display:flex; flex-direction:column; gap:22px; width:100%;";
+
+    // Panel superior de resumen + barra de progreso global + filtros
     contenedor.innerHTML = `
-        <div class="resumen-logros">
-            <div>
-                <span>🏆 LOGROS COMPLETADOS</span>
-                <strong>${completadosCount} / ${logrosEmpresariales.length}</strong>
+        <div style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%); border:1px solid #d6a84f; border-radius:14px; padding:22px; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:15px;">
+                <div>
+                    <span style="font-size:11px; letter-spacing:1px; color:#f5c76b; font-weight:bold;">PROGRESO DEL IMPERIO</span>
+                    <h2 style="color:#ffffff; font-size:22px; margin-top:4px;">🏆 ${completadosCount} de ${logrosEmpresariales.length} Logros Completados (${porcentajeTotal}%)</h2>
+                </div>
+                <div style="background:#111827; border:1px solid ${listosParaReclamar > 0 ? "#4ade80" : "#374151"}; padding:10px 18px; border-radius:10px; text-align:center;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">RECOMPENSAS LISTAS</span>
+                    <strong style="font-size:20px; color:${listosParaReclamar > 0 ? "#4ade80" : "#f5c76b"};">${listosParaReclamar}</strong>
+                </div>
             </div>
-            <div>
-                <span>🎁 RECOMPENSAS LISTAS</span>
-                <strong style="color:${listosParaReclamar > 0 ? "#4ade80" : "#f5c76b"};">${listosParaReclamar}</strong>
+
+            <div style="width:100%; height:10px; background:#0b0f19; border-radius:99px; overflow:hidden; border:1px solid #374151; margin-bottom:18px;">
+                <div style="width:${porcentajeTotal}%; height:100%; background:linear-gradient(90deg, #d6a84f, #f5c76b); transition:width 0.3s ease;"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="filtro-logro" data-filtro="todos" style="padding:8px 14px; border-radius:8px; border:1px solid #d6a84f; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroLogrosActual === "todos" ? "#d6a84f" : "#1f2937"}; color:${filtroLogrosActual === "todos" ? "#111827" : "#e5e7eb"};">
+                    📋 Todos (${logrosEmpresariales.length})
+                </button>
+                <button type="button" class="filtro-logro" data-filtro="listos" style="padding:8px 14px; border-radius:8px; border:1px solid #4ade80; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroLogrosActual === "listos" ? "#4ade80" : "#1f2937"}; color:${filtroLogrosActual === "listos" ? "#111827" : "#4ade80"};">
+                    🎁 Listos (${listosParaReclamar})
+                </button>
+                <button type="button" class="filtro-logro" data-filtro="pendientes" style="padding:8px 14px; border-radius:8px; border:1px solid #374151; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroLogrosActual === "pendientes" ? "#374151" : "#1f2937"}; color:#e5e7eb;">
+                    ⏳ En curso
+                </button>
+                <button type="button" class="filtro-logro" data-filtro="completados" style="padding:8px 14px; border-radius:8px; border:1px solid #66512e; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroLogrosActual === "completados" ? "#66512e" : "#1f2937"}; color:#f5c76b;">
+                    ✅ Reclamados (${completadosCount})
+                </button>
             </div>
         </div>
-        <div class="grid-logros" id="grid-logros"></div>
+
+        <div id="grid-logros" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px;"></div>
     `;
+
+    contenedor.querySelectorAll(".filtro-logro").forEach(btn => {
+        btn.addEventListener("click", () => {
+            filtroLogrosActual = btn.dataset.filtro;
+            actualizarProgresion();
+        });
+    });
 
     const grid = document.getElementById("grid-logros");
 
-    logrosEmpresariales.forEach(logro => {
+    const logrosFiltrados = logrosEmpresariales.filter(logro => {
+        const reclamado = logrosReclamados.includes(logro.id);
+        const cumplido = logro.condicion();
+        if (filtroLogrosActual === "listos") return cumplido && !reclamado;
+        if (filtroLogrosActual === "pendientes") return !cumplido && !reclamado;
+        if (filtroLogrosActual === "completados") return reclamado;
+        return true;
+    });
+
+    if (logrosFiltrados.length === 0) {
+        grid.innerHTML = `
+            <div style="grid-column:1/-1; background:#1f2937; border:1px dashed #4b5563; border-radius:12px; padding:30px; text-align:center; color:#9ca3af;">
+                No hay logros en esta categoría todavía.
+            </div>
+        `;
+        return;
+    }
+
+    logrosFiltrados.forEach(logro => {
 
         const reclamado = logrosReclamados.includes(logro.id);
         const cumplido = logro.condicion();
+        const porcentajeBarra = reclamado || cumplido ? 100 : obtenerProgresoNumericoLogro(logro);
+
+        const bordeColor = reclamado ? "#66512e" : cumplido ? "#4ade80" : "#374151";
+        const sombra = cumplido && !reclamado ? "0 0 20px rgba(74, 222, 128, 0.2)" : "0 4px 14px rgba(0,0,0,0.2)";
 
         const tarjeta = document.createElement("div");
-        tarjeta.className = `tarjeta-logro ${reclamado ? "reclamado" : cumplido ? "listo" : "bloqueado"}`;
+        tarjeta.style.cssText = `
+            background:#1f2937;
+            border:1px solid ${bordeColor};
+            border-radius:13px;
+            padding:20px;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            gap:14px;
+            box-shadow:${sombra};
+            opacity:${reclamado ? "0.78" : "1"};
+        `;
 
         tarjeta.innerHTML = `
-            <div class="logro-encabezado">
-                <h3>${logro.titulo}</h3>
-                <span class="logro-estado">
-                    ${reclamado ? "✅ Reclamado" : cumplido ? "🎁 ¡Listo!" : "🔒 En curso"}
-                </span>
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+                    <h3 style="color:#f5c76b; font-size:17px; margin:0;">${logro.titulo}</h3>
+                    <span style="font-size:11px; font-weight:bold; padding:4px 10px; border-radius:20px; white-space:nowrap; background:${reclamado ? "#2b2416" : cumplido ? "#123b2b" : "#111827"}; color:${reclamado ? "#f5c76b" : cumplido ? "#4ade80" : "#9ca3af"}; border:1px solid ${bordeColor};">
+                        ${reclamado ? "✅ RECLAMADO" : cumplido ? "🎁 ¡LISTO!" : "⏳ EN CURSO"}
+                    </span>
+                </div>
+
+                <p style="color:#d1d5db; font-size:13px; line-height:1.5; margin-bottom:12px;">${logro.descripcion}</p>
+
+                <div style="margin-bottom:4px; display:flex; justify-content:space-between; font-size:12px; color:#9ca3af;">
+                    <span>${logro.progresoTexto()}</span>
+                    <strong style="color:#f5c76b;">${porcentajeBarra}%</strong>
+                </div>
+                <div style="width:100%; height:7px; background:#111827; border-radius:99px; overflow:hidden;">
+                    <div style="width:${porcentajeBarra}%; height:100%; background:${reclamado ? "#d6a84f" : cumplido ? "#4ade80" : "#3b82f6"}; border-radius:99px;"></div>
+                </div>
             </div>
-            <p class="logro-desc">${logro.descripcion}</p>
-            <p class="logro-progreso">${logro.progresoTexto()}</p>
-            <div class="logro-recompensa">
-                <span>Recompensa:</span>
-                <strong>${logro.textoRecompensa}</strong>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="background:#111827; border:1px solid #374151; border-radius:9px; padding:10px 12px;">
+                    <span style="display:block; font-size:11px; color:#9ca3af; margin-bottom:3px;">🎁 RECOMPENSA</span>
+                    <strong style="font-size:13px; color:#f5c76b;">${logro.textoRecompensa}</strong>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-reclamar-logro"
+                    ${reclamado || !cumplido ? "disabled" : ""}
+                    style="width:100%; padding:12px; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:${cumplido && !reclamado ? "pointer" : "not-allowed"}; background:${reclamado ? "#263449" : cumplido ? "#4ade80" : "#374151"}; color:${reclamado ? "#9ca3af" : cumplido ? "#111827" : "#9ca3af"};"
+                >
+                    ${reclamado ? "✔ RECOMPENSA ENTREGADA" : cumplido ? "🎁 RECLAMAR RECOMPENSA" : "🔒 REQUISITOS PENDIENTES"}
+                </button>
             </div>
-            <button
-                type="button"
-                class="btn-reclamar-logro"
-                data-id="${logro.id}"
-                ${reclamado || !cumplido ? "disabled" : ""}
-            >
-                ${reclamado ? "RECOMPENSA ENTREGADA" : cumplido ? "🎁 RECLAMAR RECOMPENSA" : "REQUISITOS PENDIENTES"}
-            </button>
         `;
 
         const btn = tarjeta.querySelector(".btn-reclamar-logro");

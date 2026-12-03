@@ -1446,64 +1446,130 @@ function formatoDineroDetallado(valor) {
 
 
 // ========================================
-// 28. SISTEMA DE RENACIMIENTO
+// 28. SISTEMA DE RENACIMIENTO CON REQUISITOS
 // ========================================
 
-function obtenerCostoRenacimiento() {
+const requisitosRenacimiento = [
+    {
+        costo: 500000,          // Renacimiento 1
+        nivelNecesario: 8,
+        empresaIndice: 4        // 🏭 Fábrica
+    },
+    {
+        costo: 5000000,         // Renacimiento 2
+        nivelNecesario: 14,
+        empresaIndice: 6        // 🍽️ Restaurante
+    },
+    {
+        costo: 50000000,        // Renacimiento 3
+        nivelNecesario: 20,
+        empresaIndice: 9        // 🎬 Cine
+    },
+    {
+        costo: 500000000,       // Renacimiento 4
+        nivelNecesario: 26,
+        empresaIndice: 12       // 🚗 Concesionaria
+    },
+    {
+        costo: 5000000000,      // Renacimiento 5
+        nivelNecesario: 34,
+        empresaIndice: 16       // 🏗️ Constructora
+    },
+    {
+        costo: 50000000000,     // Renacimiento 6
+        nivelNecesario: 42,
+        empresaIndice: 20       // ✈️ Aerolínea
+    },
+    {
+        costo: 250000000000,    // Renacimiento 7+
+        nivelNecesario: 48,
+        empresaIndice: 21       // 🏦 Banco
+    }
+];
 
-    return Math.floor(
-        costoBaseRenacimiento * Math.pow(1.8, renacimientos)
-    );
+function obtenerRequisitosRenacimiento() {
+
+    if (renacimientos < requisitosRenacimiento.length) {
+        return requisitosRenacimiento[renacimientos];
+    }
+
+    // Si supera los 7 renacimientos, sigue escalando automáticamente
+    const extra = renacimientos - requisitosRenacimiento.length + 1;
+    const ultimo = requisitosRenacimiento[requisitosRenacimiento.length - 1];
+
+    return {
+        costo: Math.floor(ultimo.costo * Math.pow(3, extra)),
+        nivelNecesario: ultimo.nivelNecesario + (extra * 5),
+        empresaIndice: 21 // 🏦 Banco
+    };
+
+}
+
+function cumpleRequisitosRenacimiento() {
+
+    const req = obtenerRequisitosRenacimiento();
+    const empresaRequerida = negocios[req.empresaIndice];
+
+    const cumpleDinero = dinero >= req.costo;
+    const cumpleNivel = nivel >= req.nivelNecesario;
+    const cumpleEmpresa = empresaRequerida && empresaRequerida.cantidad > 0;
+
+    return {
+        req,
+        empresaRequerida,
+        cumpleDinero,
+        cumpleNivel,
+        cumpleEmpresa,
+        puedeRenacer: cumpleDinero && cumpleNivel && cumpleEmpresa
+    };
 
 }
 
 function actualizarRenacimiento() {
 
-    const costo = obtenerCostoRenacimiento();
+    const datos = cumpleRequisitosRenacimiento();
+    const { req, empresaRequerida, cumpleDinero, cumpleNivel, cumpleEmpresa, puedeRenacer } = datos;
 
-    const dineroNecesario =
-        document.getElementById("costo-renacimiento") || document.getElementById("dinero-renacimiento");
+    const bonificacion = document.getElementById("bonificacion-renacimiento");
+    const cantidad = document.getElementById("cantidad-renacimientos");
+    const estado = document.getElementById("estado-renacimiento");
+    const boton = document.getElementById("boton-renacimiento");
 
-    const bonificacion =
-        document.getElementById("bonificacion-renacimiento");
-
-    const multiplicador =
-        document.getElementById("multiplicador-renacimiento");
-
-    const cantidad =
-        document.getElementById("cantidad-renacimientos");
-
-    const estado =
-        document.getElementById("estado-renacimiento");
-
-    const boton =
-        document.getElementById("boton-renacimiento");
-
-    if (dineroNecesario) {
-        dineroNecesario.textContent = formatoDinero(costo);
-    }
+    const reqDineroEl = document.getElementById("req-renacimiento-dinero");
+    const reqNivelEl = document.getElementById("req-renacimiento-nivel");
+    const reqEmpresaEl = document.getElementById("req-renacimiento-empresa");
 
     if (bonificacion) {
         bonificacion.textContent = "+" + (renacimientos * 25) + "%";
-    }
-
-    if (multiplicador) {
-        multiplicador.textContent =
-            "x" + multiplicadorRenacimiento.toFixed(2);
     }
 
     if (cantidad) {
         cantidad.textContent = renacimientos;
     }
 
+    if (reqDineroEl) {
+        reqDineroEl.innerHTML = `${cumpleDinero ? "✅" : "❌"} 💰 Capital requerido: <strong>${formatoDinero(req.costo)}</strong> (Tenés: ${formatoDinero(dinero)})`;
+        reqDineroEl.style.color = cumpleDinero ? "#4ade80" : "#f87171";
+    }
+
+    if (reqNivelEl) {
+        reqNivelEl.innerHTML = `${cumpleNivel ? "✅" : "❌"} ⭐ Nivel requerido: <strong>${req.nivelNecesario}</strong> (Actual: ${nivel})`;
+        reqNivelEl.style.color = cumpleNivel ? "#4ade80" : "#f87171";
+    }
+
+    if (reqEmpresaEl && empresaRequerida) {
+        reqEmpresaEl.innerHTML = `${cumpleEmpresa ? "✅" : "❌"} 🏢 Empresa requerida: <strong>${empresaRequerida.nombre}</strong> (${cumpleEmpresa ? "Comprada" : "Sin comprar"})`;
+        reqEmpresaEl.style.color = cumpleEmpresa ? "#4ade80" : "#f87171";
+    }
+
     if (estado) {
-        estado.textContent = dinero >= costo
-            ? "✅ ¡Ya podés renacer y obtener +25% permanente!"
-            : "Todavía no podés renacer.";
+        estado.textContent = puedeRenacer
+            ? "✅ ¡Cumplís todos los requisitos! Ya podés renacer y ganar +25% permanente."
+            : "Completá todos los requisitos marcados en rojo para desbloquear el renacimiento.";
     }
 
     if (boton) {
-        boton.disabled = dinero < costo;
+        boton.disabled = !puedeRenacer;
         if (!boton.dataset.conectado) {
             boton.dataset.conectado = "si";
             boton.addEventListener("click", realizarRenacimiento);
@@ -1514,28 +1580,24 @@ function actualizarRenacimiento() {
 
 function realizarRenacimiento() {
 
-    const costo = obtenerCostoRenacimiento();
+    const datos = cumpleRequisitosRenacimiento();
 
-    if (dinero < costo) {
-
-        alert("Todavía no tenés suficiente dinero para renacer.");
-
+    if (!datos.puedeRenacer) {
+        alert("Todavía no cumplís todos los requisitos para renacer.");
         return;
-
     }
 
     const confirmar = confirm(
-        "¿Estás seguro de realizar el renacimiento?\n\n" +
+        "¿Estás seguro de realizar el renacimiento #" + (renacimientos + 1) + "?\n\n" +
         "Vas a perder tu dinero, negocios, empleados y mejoras.\n\n" +
-        "A cambio, recibirás un multiplicador permanente del 25%."
+        "A cambio, recibirás un multiplicador permanente del +25% en todos tus ingresos."
     );
 
     if (!confirmar) return;
 
     renacimientos++;
 
-    multiplicadorRenacimiento =
-        1 + (renacimientos * 0.25);
+    multiplicadorRenacimiento = 1 + (renacimientos * 0.25);
 
     dinero = 100;
     dineroAcumulado = 100;
@@ -1547,29 +1609,19 @@ function realizarRenacimiento() {
     etapaActual = 1;
 
     negocios.forEach(negocio => {
-
         negocio.precio = negocio.precioInicial;
-
         negocio.cantidad = 0;
-
         negocio.multiplicador = 1;
-
         negocio.mejoraComprada = false;
-
         negocio.empleados = [0, 0, 0, 0];
-
         negocio.gerente = -1;
-
     });
 
     mejorasGenerales.forEach(mejora => {
-
         mejora.comprada = false;
-
     });
 
     calcularMultiplicadorGeneral();
-
     calcularIngresos();
 
     actualizarEstadisticas();
@@ -1585,12 +1637,10 @@ function realizarRenacimiento() {
     alert(
         "¡Renacimiento completado!\n\n" +
         "Renacimientos: " + renacimientos + "\n" +
-        "Nuevo multiplicador: x" +
-        multiplicadorRenacimiento.toFixed(2)
+        "Nuevo multiplicador: x" + multiplicadorRenacimiento.toFixed(2)
     );
 
 }
-
 // ========================================
 // 29. MOSTRAR PERSONAL (PESTAÑAS POR EMPRESA)
 // ========================================

@@ -29,6 +29,86 @@ let multiplicadorCostoNegocios = 1;
 let multiplicadorXP = 1;
 let multiplicadorBolsa = 1;
 let capacidadExtraEmpleados = 0;
+// Variables del sistema financiero avanzado
+let impuestosPorSegundo = 0;
+let cuotaPrestamosPorSegundo = 0;
+let deudaTotalPendiente = 0;
+
+const opcionesPrestamos = [
+    {
+        id: "pyme",
+        nombre: "🏦 Microcrédito PyME",
+        monto: 2500,
+        interes: 0.20,          // Devuelve $3.000
+        duracionSegundos: 120,  // 2 minutos ($25/s)
+        nivelNecesario: 1
+    },
+    {
+        id: "comercial",
+        nombre: "🏢 Crédito Comercial",
+        monto: 35000,
+        interes: 0.25,          // Devuelve $43.750
+        duracionSegundos: 175,  // ~3 minutos ($250/s)
+        nivelNecesario: 4
+    },
+    {
+        id: "industrial",
+        nombre: "🏭 Préstamo Industrial",
+        monto: 500000,
+        interes: 0.30,          // Devuelve $650.000
+        duracionSegundos: 260,  // ~4.3 minutos ($2.500/s)
+        nivelNecesario: 9
+    },
+    {
+        id: "corporativo",
+        nombre: "🌎 Financiamiento Corporativo",
+        monto: 15000000,
+        interes: 0.35,          // Devuelve $20.250.000
+        duracionSegundos: 405,  // ~6.7 minutos ($50.000/s)
+        nivelNecesario: 18
+    }
+];
+
+let prestamosActivos = [];
+
+const escudosFiscales = [
+    {
+        id: "contabilidad",
+        nombre: "📒 Estudio Contable",
+        descripcion: "Optimiza declaraciones mensuales. Reduce los impuestos un 15%.",
+        precio: 5000,
+        nivelNecesario: 3,
+        reduccion: 0.15,
+        comprado: false
+    },
+    {
+        id: "reinversion",
+        nombre: "🏗️ Ley de Reinversión",
+        descripcion: "Deduce expansión de sucursales. Reduce los impuestos un 20%.",
+        precio: 75000,
+        nivelNecesario: 8,
+        reduccion: 0.20,
+        comprado: false
+    },
+    {
+        id: "zona_franca",
+        nombre: "🚢 Parque Industrial Zona Franca",
+        descripcion: "Exención aduanera y tributaria. Reduce los impuestos un 20%.",
+        precio: 1500000,
+        nivelNecesario: 15,
+        reduccion: 0.20,
+        comprado: false
+    },
+    {
+        id: "holding_offshore",
+        nombre: "🏛️ Holding Financiero Internacional",
+        descripcion: "Estructura tributaria global. Reduce los impuestos otro 20%.",
+        precio: 50000000,
+        nivelNecesario: 25,
+        reduccion: 0.20,
+        comprado: false
+    }
+];
 
 
 // ========================================
@@ -597,6 +677,7 @@ const mejorasGenerales = [
 // ========================================
 
 function mostrarSeccion(nombre) {
+    if (nombre === "finanzas") actualizarFinanzas();
 
     const secciones = document.querySelectorAll(".panel-seccion");
     const botones = document.querySelectorAll(".menu-boton");
@@ -839,14 +920,37 @@ function contarEmpleados(negocio) {
 
 
 // ========================================
-// 14. CALCULAR INGRESOS
+// 14. CALCULAR INGRESOS, IMPUESTOS Y CUOTAS
 // ========================================
+
+function calcularTasaImpuestoEfectiva() {
+    // Escala progresiva según ingresos brutos por segundo
+    let tasaBase = 0;
+
+    if (ingresosBrutosPorSegundo >= 10000000) tasaBase = 0.22;
+    else if (ingresosBrutosPorSegundo >= 500000) tasaBase = 0.18;
+    else if (ingresosBrutosPorSegundo >= 25000) tasaBase = 0.14;
+    else if (ingresosBrutosPorSegundo >= 1000) tasaBase = 0.10;
+    else if (ingresosBrutosPorSegundo >= 50) tasaBase = 0.05;
+    else tasaBase = 0;
+
+    const reduccionEscudos = escudosFiscales.reduce(
+        (acc, e) => (e.comprado ? acc + e.reduccion : acc),
+        0
+    );
+
+    const tasaFinal = Math.max(0, tasaBase * (1 - Math.min(0.85, reduccionEscudos)));
+    return { tasaBase, reduccionEscudos, tasaFinal };
+}
 
 function calcularIngresos() {
 
     ingresosPorSegundo = 0;
     ingresosBrutosPorSegundo = 0;
     gastosOperativosPorSegundo = 0;
+    impuestosPorSegundo = 0;
+    cuotaPrestamosPorSegundo = 0;
+    deudaTotalPendiente = 0;
 
     negocios.forEach(negocio => {
 
@@ -899,8 +1003,24 @@ function calcularIngresos() {
 
     });
 
+    // Calcular impuestos sobre la ganancia antes de impuestos
+    const baseImponible = Math.max(0, ingresosBrutosPorSegundo - gastosOperativosPorSegundo);
+    const { tasaFinal } = calcularTasaImpuestoEfectiva();
+    impuestosPorSegundo = baseImponible * tasaFinal;
+
+    // Calcular cuotas de préstamos activos
+    prestamosActivos.forEach(p => {
+        if (p.saldoRestante > 0) {
+            cuotaPrestamosPorSegundo += Math.min(p.cuotaPorSegundo, p.saldoRestante);
+            deudaTotalPendiente += p.saldoRestante;
+        }
+    });
+
     ingresosPorSegundo =
-        ingresosBrutosPorSegundo - gastosOperativosPorSegundo;
+        ingresosBrutosPorSegundo -
+        gastosOperativosPorSegundo -
+        impuestosPorSegundo -
+        cuotaPrestamosPorSegundo;
 
     if (!Number.isFinite(ingresosPorSegundo) || ingresosPorSegundo < 0) {
         ingresosPorSegundo = 0;
@@ -986,12 +1106,364 @@ function actualizarEstadisticas() {
 
 
 // ========================================
-// 17. PANEL FINANCIERO
+// 17. PANEL FINANCIERO (PRÉSTAMOS, IMPUESTOS Y PROYECCIÓN)
 // ========================================
+
+function solicitarPrestamo(indiceOpcion) {
+    const opcion = opcionesPrestamos[indiceOpcion];
+    if (!opcion) return;
+
+    if (nivel < opcion.nivelNecesario) {
+        alert("Necesitás alcanzar el nivel " + opcion.nivelNecesario + " para solicitar este crédito.");
+        return;
+    }
+
+    const yaActivo = prestamosActivos.some(p => p.id === opcion.id && p.saldoRestante > 0);
+    if (yaActivo) {
+        alert("Ya tenés activo este tipo de préstamo. Cancelalo antes de solicitar otro igual.");
+        return;
+    }
+
+    const totalADevolver = Math.round(opcion.monto * (1 + opcion.interes));
+    const cuotaPorSegundo = totalADevolver / opcion.duracionSegundos;
+
+    dinero += opcion.monto;
+    dineroAcumulado += opcion.monto;
+
+    prestamosActivos.push({
+        id: opcion.id,
+        nombre: opcion.nombre,
+        montoOriginal: opcion.monto,
+        totalADevolver,
+        saldoRestante: totalADevolver,
+        cuotaPorSegundo
+    });
+
+    calcularIngresos();
+    actualizarEstadisticas();
+    actualizarFinanzas();
+    guardarPartida();
+
+    alert(
+        "🏦 ¡Crédito aprobado!\n\n" +
+        "Recibiste: " + formatoDinero(opcion.monto) + "\n" +
+        "Total a devolver: " + formatoDinero(totalADevolver) + " (" + formatoDineroDetallado(cuotaPorSegundo) + "/s)"
+    );
+}
+
+function cancelarPrestamoAnticipado(indiceActivo) {
+    const prestamo = prestamosActivos[indiceActivo];
+    if (!prestamo || prestamo.saldoRestante <= 0) return;
+
+    if (dinero < prestamo.saldoRestante) {
+        alert("No tenés suficiente dinero para cancelar el saldo restante (" + formatoDinero(prestamo.saldoRestante) + ").");
+        return;
+    }
+
+    dinero -= prestamo.saldoRestante;
+    prestamo.saldoRestante = 0;
+
+    prestamosActivos = prestamosActivos.filter(p => p.saldoRestante > 0.01);
+
+    calcularIngresos();
+    actualizarEstadisticas();
+    actualizarFinanzas();
+    guardarPartida();
+}
+
+function comprarEscudoFiscal(indice) {
+    const escudo = escudosFiscales[indice];
+    if (!escudo || escudo.comprado) return;
+
+    if (nivel < escudo.nivelNecesario) {
+        alert("Necesitás alcanzar el nivel " + escudo.nivelNecesario + " para adquirir este escudo fiscal.");
+        return;
+    }
+
+    if (dinero < escudo.precio) {
+        alert("No tenés suficiente dinero.");
+        return;
+    }
+
+    dinero -= escudo.precio;
+    escudo.comprado = true;
+
+    ganarExperiencia(experienciaPorCompra(escudo.precio, 0.5));
+
+    calcularIngresos();
+    actualizarEstadisticas();
+    actualizarFinanzas();
+    guardarPartida();
+}
+
+function procesarCuotasPrestamos() {
+    if (prestamosActivos.length === 0) return;
+
+    let huboCambios = false;
+
+    prestamosActivos.forEach(p => {
+        if (p.saldoRestante > 0) {
+            const pago = Math.min(p.cuotaPorSegundo, p.saldoRestante);
+            p.saldoRestante -= pago;
+            huboCambios = true;
+        }
+    });
+
+    const antes = prestamosActivos.length;
+    prestamosActivos = prestamosActivos.filter(p => p.saldoRestante > 0.01);
+
+    if (huboCambios || prestamosActivos.length !== antes) {
+        calcularIngresos();
+    }
+}
 
 function actualizarFinanzas() {
 
     actualizarEstadisticas();
+
+    const seccion = document.getElementById("seccion-finanzas");
+    if (!seccion) return;
+
+    let contenedor = document.getElementById("panel-finanzas-avanzado");
+    if (!contenedor) {
+        contenedor = document.createElement("div");
+        contenedor.id = "panel-finanzas-avanzado";
+        // Reemplaza las tarjetas viejas dentro de seccion-finanzas manteniendo el título
+        const titulo = seccion.querySelector(".titulo");
+        seccion.innerHTML = "";
+        if (titulo) seccion.appendChild(titulo);
+        seccion.appendChild(contenedor);
+    }
+
+    // No re-renderizar si la sección está oculta para evitar parpadeos innecesarios
+    if (seccion.hidden) return;
+
+    const { tasaBase, reduccionEscudos, tasaFinal } = calcularTasaImpuestoEfectiva();
+    const ganancia1Min = ingresosPorSegundo * 60;
+    const ganancia10Min = ingresosPorSegundo * 600;
+    const ganancia1Hora = ingresosPorSegundo * 3600;
+
+    const margenNeto = ingresosBrutosPorSegundo > 0
+        ? Math.max(0, Math.round((ingresosPorSegundo / ingresosBrutosPorSegundo) * 100))
+        : 0;
+
+    const pctSueldos = ingresosBrutosPorSegundo > 0 ? Math.min(100, (gastosOperativosPorSegundo / ingresosBrutosPorSegundo) * 100) : 0;
+    const pctImpuestos = ingresosBrutosPorSegundo > 0 ? Math.min(100, (impuestosPorSegundo / ingresosBrutosPorSegundo) * 100) : 0;
+    const pctCuotas = ingresosBrutosPorSegundo > 0 ? Math.min(100, (cuotaPrestamosPorSegundo / ingresosBrutosPorSegundo) * 100) : 0;
+    const pctNeto = Math.max(0, 100 - pctSueldos - pctImpuestos - pctCuotas);
+
+    contenedor.style.cssText = "display:flex; flex-direction:column; gap:24px; width:100%;";
+
+    contenedor.innerHTML = `
+
+        <!-- 1. FLUJO DE CAJA Y PROYECCIÓN -->
+        <div style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%); border:1px solid #d6a84f; border-radius:14px; padding:22px; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+                <div>
+                    <span style="font-size:11px; letter-spacing:1px; color:#f5c76b; font-weight:bold;">TESORERÍA Y FLUJO DE CAJA</span>
+                    <h2 style="color:#ffffff; font-size:21px; margin-top:4px;">⏱️ Proyección de Ingresos Netos</h2>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; padding:8px 14px; border-radius:9px; font-size:12px; color:#d1d5db;">
+                    Margen operativo limpio: <strong style="color:#4ade80;">${margenNeto}%</strong>
+                </div>
+            </div>
+
+            <!-- Desglose por segundo -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px; margin-bottom:18px;">
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:12px 14px;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">INGRESOS BRUTOS</span>
+                    <strong style="font-size:17px; color:#ffffff;">+${formatoDinero(ingresosBrutosPorSegundo)}/s</strong>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:12px 14px;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">SUELDOS PERSONAL</span>
+                    <strong style="font-size:17px; color:#f87171;">-${formatoDinero(gastosOperativosPorSegundo)}/s</strong>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:12px 14px;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">IMPUESTOS (${(tasaFinal * 100).toFixed(1)}%)</span>
+                    <strong style="font-size:17px; color:#fbbf24;">-${formatoDinero(impuestosPorSegundo)}/s</strong>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:12px 14px;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">CUOTAS PRÉSTAMOS</span>
+                    <strong style="font-size:17px; color:#60a5fa;">-${formatoDinero(cuotaPrestamosPorSegundo)}/s</strong>
+                </div>
+                <div style="background:#123b2b; border:1px solid #166534; border-radius:10px; padding:12px 14px;">
+                    <span style="display:block; font-size:11px; color:#a7f3d0;">GANANCIA NETA REAL</span>
+                    <strong style="font-size:18px; color:#4ade80;">+${formatoDinero(ingresosPorSegundo)}/s</strong>
+                </div>
+            </div>
+
+            <!-- Barra de distribución de ingresos -->
+            <div style="margin-bottom:18px;">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:#9ca3af; margin-bottom:5px;">
+                    <span>Distribución de ingresos brutos</span>
+                    <span>🟢 Neto ${pctNeto.toFixed(0)}% • 🔴 Sueldos ${pctSueldos.toFixed(0)}% • 🟡 Impuestos ${pctImpuestos.toFixed(0)}% • 🔵 Deuda ${pctCuotas.toFixed(0)}%</span>
+                </div>
+                <div style="width:100%; height:10px; background:#0b0f19; border-radius:99px; overflow:hidden; display:flex;">
+                    <div style="width:${pctNeto}%; background:#4ade80;"></div>
+                    <div style="width:${pctSueldos}%; background:#f87171;"></div>
+                    <div style="width:${pctImpuestos}%; background:#fbbf24;"></div>
+                    <div style="width:${pctCuotas}%; background:#60a5fa;"></div>
+                </div>
+            </div>
+
+            <!-- Proyección temporal -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:14px; text-align:center;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">EN 1 MINUTO</span>
+                    <strong style="font-size:19px; color:#f5c76b;">+${formatoDinero(ganancia1Min)}</strong>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:14px; text-align:center;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">EN 10 MINUTOS</span>
+                    <strong style="font-size:19px; color:#f5c76b;">+${formatoDinero(ganancia10Min)}</strong>
+                </div>
+                <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:14px; text-align:center;">
+                    <span style="display:block; font-size:11px; color:#9ca3af;">EN 1 HORA</span>
+                    <strong style="font-size:19px; color:#4ade80;">+${formatoDinero(ganancia1Hora)}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. PRÉSTAMOS BANCARIOS -->
+        <div style="background:#1f2937; border:1px solid #374151; border-radius:14px; padding:22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div>
+                    <h2 style="color:#f5c76b; font-size:20px; margin:0 0 4px 0;">🏦 Préstamos Bancarios</h2>
+                    <p style="color:#9ca3af; font-size:13px; margin:0;">Obtené capital inmediato para expandirte. Las cuotas se descuentan automáticamente por segundo.</p>
+                </div>
+                <div style="background:#111827; border:1px solid ${deudaTotalPendiente > 0 ? "#60a5fa" : "#374151"}; padding:8px 14px; border-radius:9px; font-size:12px; color:#d1d5db;">
+                    Deuda total pendiente: <strong style="color:${deudaTotalPendiente > 0 ? "#60a5fa" : "#4ade80"};">${formatoDinero(deudaTotalPendiente)}</strong>
+                </div>
+            </div>
+
+            ${
+                prestamosActivos.length > 0
+                ? `
+                    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+                        ${prestamosActivos.map((p, idx) => {
+                            const pagadoPct = Math.min(100, Math.max(0, Math.round(((p.totalADevolver - p.saldoRestante) / p.totalADevolver) * 100)));
+                            const puedeCancelar = dinero >= p.saldoRestante;
+                            return `
+                                <div style="background:#111827; border:1px solid #60a5fa; border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                                    <div style="flex:1 1 250px;">
+                                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                            <strong style="color:#60a5fa; font-size:15px;">${p.nombre}</strong>
+                                            <span style="font-size:12px; color:#9ca3af;">Cuota: ${formatoDineroDetallado(p.cuotaPorSegundo)}/s</span>
+                                        </div>
+                                        <div style="display:flex; align-items:center; gap:10px;">
+                                            <div style="flex:1; max-width:240px; height:7px; background:#1f2937; border-radius:99px; overflow:hidden;">
+                                                <div style="width:${pagadoPct}%; height:100%; background:#60a5fa;"></div>
+                                            </div>
+                                            <span style="font-size:12px; color:#d1d5db;">Restante: <strong>${formatoDinero(p.saldoRestante)}</strong> (${pagadoPct}% pagado)</span>
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn-cancelar-prestamo"
+                                        data-idx="${idx}"
+                                        ${!puedeCancelar ? "disabled" : ""}
+                                        style="width:auto; margin:0; padding:9px 14px; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:${puedeCancelar ? "pointer" : "not-allowed"}; background:${puedeCancelar ? "#60a5fa" : "#374151"}; color:${puedeCancelar ? "#111827" : "#9ca3af"};"
+                                    >
+                                        LIQUIDAR DEUDA (${formatoDinero(p.saldoRestante)})
+                                    </button>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                `
+                : ""
+            }
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
+                ${opcionesPrestamos.map((op, i) => {
+                    const desbloqueado = nivel >= op.nivelNecesario;
+                    const activo = prestamosActivos.some(p => p.id === op.id && p.saldoRestante > 0);
+                    const totalDevolver = Math.round(op.monto * (1 + op.interes));
+                    const cuota = totalDevolver / op.duracionSegundos;
+
+                    return `
+                        <div style="background:#111827; border:1px solid ${activo ? "#60a5fa" : "#374151"}; border-radius:11px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <strong style="color:#f5c76b; font-size:15px;">${op.nombre}</strong>
+                                    <span style="font-size:11px; color:${desbloqueado ? "#4ade80" : "#f87171"};">Niv. ${op.nivelNecesario}</span>
+                                </div>
+                                <p style="color:#ffffff; font-size:18px; font-weight:bold; margin:4px 0;">+${formatoDinero(op.monto)}</p>
+                                <p style="color:#9ca3af; font-size:12px; margin:2px 0;">Total a devolver: <strong>${formatoDinero(totalDevolver)}</strong> (+${Math.round(op.interes * 100)}%)</p>
+                                <p style="color:#60a5fa; font-size:12px; margin:2px 0;">Cuota: <strong>${formatoDineroDetallado(cuota)}/s</strong> (${op.duracionSegundos}s)</p>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-pedir-prestamo"
+                                data-idx="${i}"
+                                ${!desbloqueado || activo ? "disabled" : ""}
+                                style="width:100%; margin:0; padding:10px; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:${desbloqueado && !activo ? "pointer" : "not-allowed"}; background:${activo ? "#1e3a5f" : desbloqueado ? "#d6a84f" : "#374151"}; color:${activo ? "#60a5fa" : desbloqueado ? "#111827" : "#9ca3af"};"
+                            >
+                                ${activo ? "CRÉDITO EN CURSO" : !desbloqueado ? `🔒 NIVEL ${op.nivelNecesario}` : "SOLICITAR PRÉSTAMO"}
+                            </button>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        </div>
+
+        <!-- 3. IMPUESTOS Y ESCUDOS FISCALES -->
+        <div style="background:#1f2937; border:1px solid #374151; border-radius:14px; padding:22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div>
+                    <h2 style="color:#f5c76b; font-size:20px; margin:0 0 4px 0;">🧾 Impuestos y Escudos Fiscales</h2>
+                    <p style="color:#9ca3af; font-size:13px; margin:0;">
+                        Alícuota base actual: <strong>${(tasaBase * 100).toFixed(0)}%</strong> •
+                        Reducción por escudos: <strong style="color:#4ade80;">-${Math.round(reduccionEscudos * 100)}%</strong> •
+                        Impuesto efectivo: <strong style="color:#fbbf24;">${(tasaFinal * 100).toFixed(1)}%</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
+                ${escudosFiscales.map((esc, i) => {
+                    const desbloqueado = nivel >= esc.nivelNecesario;
+                    const puedeComprar = !esc.comprado && desbloqueado && dinero >= esc.precio;
+
+                    return `
+                        <div style="background:#111827; border:1px solid ${esc.comprado ? "#4ade80" : "#374151"}; border-radius:11px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <strong style="color:#f5c76b; font-size:15px;">${esc.nombre}</strong>
+                                    <span style="font-size:11px; color:${desbloqueado ? "#4ade80" : "#f87171"};">Niv. ${esc.nivelNecesario}</span>
+                                </div>
+                                <p style="color:#d1d5db; font-size:12px; line-height:1.4; margin:0 0 8px 0;">${esc.descripcion}</p>
+                                <span style="display:inline-block; background:#123b2b; color:#4ade80; font-size:11px; font-weight:bold; padding:3px 8px; border-radius:6px;">
+                                    -${Math.round(esc.reduccion * 100)}% carga impositiva
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-comprar-escudo"
+                                data-idx="${i}"
+                                ${esc.comprado || !puedeComprar ? "disabled" : ""}
+                                style="width:100%; margin:0; padding:10px; border:none; border-radius:7px; font-weight:bold; font-size:12px; cursor:${puedeComprar ? "pointer" : "not-allowed"}; background:${esc.comprado ? "#123b2b" : puedeComprar ? "#d6a84f" : "#374151"}; color:${esc.comprado ? "#4ade80" : puedeComprar ? "#111827" : "#9ca3af"};"
+                            >
+                                ${esc.comprado ? "✅ ESCUDO ACTIVO" : !desbloqueado ? `🔒 NIVEL ${esc.nivelNecesario}` : `CONTRATAR • ${formatoDinero(esc.precio)}`}
+                            </button>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        </div>
+
+    `;
+
+    contenedor.querySelectorAll(".btn-pedir-prestamo").forEach(btn => {
+        btn.addEventListener("click", () => solicitarPrestamo(Number(btn.dataset.idx)));
+    });
+
+    contenedor.querySelectorAll(".btn-cancelar-prestamo").forEach(btn => {
+        btn.addEventListener("click", () => cancelarPrestamoAnticipado(Number(btn.dataset.idx)));
+    });
+
+    contenedor.querySelectorAll(".btn-comprar-escudo").forEach(btn => {
+        btn.addEventListener("click", () => comprarEscudoFiscal(Number(btn.dataset.idx)));
+    });
 
 }
 
@@ -1229,6 +1701,8 @@ function guardarPartida() {
         renacimientos,
         etapaActual,
         logrosReclamados,
+        prestamosActivos,
+        escudosFiscales: escudosFiscales.map(e => ({ comprado: e.comprado })),
 
         fechaGuardado: Date.now(),
 
@@ -1301,6 +1775,15 @@ function cargarPartida() {
 
         etapaActual = partida.etapaActual ?? 1;
         logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
+        prestamosActivos = Array.isArray(partida.prestamosActivos) ? partida.prestamosActivos : [];
+
+        if (Array.isArray(partida.escudosFiscales)) {
+            partida.escudosFiscales.forEach((datos, i) => {
+                if (escudosFiscales[i]) {
+                    escudosFiscales[i].comprado = Boolean(datos.comprado);
+                }
+            });
+        }
 
         multiplicadorRenacimiento =
             1 + (renacimientos * 0.25);
@@ -1954,6 +2437,8 @@ function actualizarRenacimiento() {
 }
 
 function realizarRenacimiento() {
+    prestamosActivos = [];
+    escudosFiscales.forEach(e => { e.comprado = false; });
 
     const datos = cumpleRequisitosRenacimiento();
 
@@ -3440,6 +3925,7 @@ setInterval(() => {
         dineroAcumulado += ingresosPorSegundo;
 
     }
+    procesarCuotasPrestamos();
 
     actualizarEstadisticas();
 
@@ -3532,6 +4018,8 @@ function iniciarMenuInicio() {
     }
 
     if (btnNuevaPartida) {
+        prestamosActivos = [];
+    escudosFiscales.forEach(e => { e.comprado = false; });
         btnNuevaPartida.addEventListener("click", () => {
             const hayGuardado = Boolean(localStorage.getItem("imperioEconomico"));
 

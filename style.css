@@ -1478,3 +1478,146 @@ button:disabled {
     font-size: 22px !important;
     margin-bottom: 10px !important;
 }
+/* ==================================================
+   LOGROS Y PROGRESIÓN
+================================================== */
+
+#contenido-progresion {
+    display: flex !important;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.resumen-logros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.resumen-logros > div {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.resumen-logros span {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.resumen-logros strong {
+    font-size: 24px;
+    color: #f5c76b;
+}
+
+.grid-logros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px;
+}
+
+.tarjeta-logro {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    transition: 0.2s;
+}
+
+.tarjeta-logro.listo {
+    border-color: #4ade80;
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.15);
+}
+
+.tarjeta-logro.reclamado {
+    opacity: 0.72;
+    border-color: #66512e;
+}
+
+.logro-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.logro-encabezado h3 {
+    color: #f5c76b;
+    font-size: 17px;
+}
+
+.logro-estado {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #111827;
+    color: #d1d5db;
+    white-space: nowrap;
+}
+
+.tarjeta-logro.listo .logro-estado {
+    background: #123b2b;
+    color: #4ade80;
+}
+
+.logro-desc {
+    color: #d1d5db;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.logro-progreso {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.logro-recompensa {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.logro-recompensa span {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.logro-recompensa strong {
+    font-size: 13px;
+    color: #f5c76b;
+}
+
+.btn-reclamar-logro {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    background: #4ade80;
+    color: #111827;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-reclamar-logro:hover:not(:disabled) {
+    background: #86efac;
+    transform: translateY(-2px);
+}
+
+.btn-reclamar-logro:disabled {
+    background: #374151;
+    color: #9ca3af;
+}

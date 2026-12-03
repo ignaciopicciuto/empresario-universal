@@ -284,83 +284,137 @@ const negocios = [
 
 
 // ========================================
-// 7. SISTEMA DE ETAPAS EMPRESARIALES
+// 7. SISTEMA DE LOGROS Y PROGRESIÓN
 // ========================================
 
-let etapaActual = 1;
+let logrosReclamados = [];
 
-const etapasEmpresariales = [
-
+const logrosEmpresariales = [
     {
-        nombre: "Primer emprendimiento",
-        descripcion: "Construí tu primer negocio y comenzá tu camino empresarial.",
-        negocio: 0,
-        nivelNecesario: 1,
-        dineroNecesario: 0,
-        recompensa: 500
+        id: "primer_paso",
+        titulo: "🥤 Primer emprendimiento",
+        descripcion: "Comprá tu primer Puesto de limonada.",
+        condicion: () => negocios[0].cantidad >= 1,
+        progresoTexto: () => `Puestos de limonada: ${negocios[0].cantidad} / 1`,
+        recompensas: { dinero: 500, xp: 50 },
+        textoRecompensa: "💰 $500 + 📚 50 XP"
     },
-
     {
-        nombre: "Comercio local",
-        descripcion: "Convertite en un comerciante establecido.",
-        negocio: 1,
-        nivelNecesario: 3,
-        dineroNecesario: 5000,
-        recompensa: 2500
+        id: "equipo_inicial",
+        titulo: "👷 Primer equipo de trabajo",
+        descripcion: "Contratá 5 empleados en total entre tus empresas.",
+        condicion: () => negocios.reduce((s, n) => s + contarEmpleados(n), 0) >= 5,
+        progresoTexto: () => `Empleados: ${negocios.reduce((s, n) => s + contarEmpleados(n), 0)} / 5`,
+        recompensas: { dinero: 1500, empleado: { negocio: 0, tipo: 0, cantidad: 3 } },
+        textoRecompensa: "💰 $1.500 + 👷 3 Ayudantes en Limonada"
     },
-
     {
-        nombre: "Expansión comercial",
-        descripcion: "Expandí tu presencia comercial.",
-        negocio: 2,
-        nivelNecesario: 6,
-        dineroNecesario: 50000,
-        recompensa: 10000
+        id: "comercio_local",
+        titulo: "🥖 Comercio establecido",
+        descripcion: "Alcanzá el nivel 3 y tené al menos 5 Panaderías.",
+        condicion: () => nivel >= 3 && negocios[1].cantidad >= 5,
+        progresoTexto: () => `Nivel ${nivel}/3 • Panaderías: ${negocios[1].cantidad}/5`,
+        recompensas: { dinero: 3000, xp: 150 },
+        textoRecompensa: "💰 $3.000 + 📚 150 XP"
     },
-
     {
-        nombre: "Cadena empresarial",
-        descripcion: "Administrá una cadena de supermercados.",
-        negocio: 3,
-        nivelNecesario: 10,
-        dineroNecesario: 500000,
-        recompensa: 50000
+        id: "primer_inversor",
+        titulo: "🏦 Primer inversor",
+        descripcion: "Adquirí tu primer activo en la Bolsa de valores.",
+        condicion: () => inversiones.reduce((s, inv) => s + inv.cantidad, 0) >= 1,
+        progresoTexto: () => `Activos en cartera: ${inversiones.reduce((s, inv) => s + inv.cantidad, 0)} / 1`,
+        recompensas: { xp: 250, accion: { indice: 0, cantidad: 1 } },
+        textoRecompensa: "📚 250 XP + 🏦 1 Plazo fijo gratis"
     },
-
     {
-        nombre: "Industrialización",
-        descripcion: "Convertite en un empresario industrial.",
-        negocio: 4,
-        nivelNecesario: 15,
-        dineroNecesario: 5000000,
-        recompensa: 250000
+        id: "expansion_barrial",
+        titulo: "🏪 Rey del barrio",
+        descripcion: "Tené 15 Kioscos activos.",
+        condicion: () => negocios[2].cantidad >= 15,
+        progresoTexto: () => `Kioscos: ${negocios[2].cantidad} / 15`,
+        recompensas: { dinero: 15000, empleado: { negocio: 2, tipo: 1, cantidad: 4 } },
+        textoRecompensa: "💰 $15.000 + 🔧 4 Operarios en Kiosco"
     },
-
     {
-        nombre: "Innovación tecnológica",
-        descripcion: "Ingresá al mercado tecnológico.",
-        negocio: 5,
-        nivelNecesario: 22,
-        dineroNecesario: 50000000,
-        recompensa: 1000000
+        id: "cadena_super",
+        titulo: "🛒 Cadena de supermercados",
+        descripcion: "Alcanzá el nivel 8 y comprá 5 Supermercados.",
+        condicion: () => nivel >= 8 && negocios[3].cantidad >= 5,
+        progresoTexto: () => `Nivel ${nivel}/8 • Supermercados: ${negocios[3].cantidad}/5`,
+        recompensas: { dinero: 60000, xp: 600, accion: { indice: 1, cantidad: 1 } },
+        textoRecompensa: "💰 $60.000 + 📚 600 XP + 📈 1 Acción gratis"
     },
-
     {
-        nombre: "Multinacional",
-        descripcion: "Convertí tu empresa en una corporación internacional.",
-        negocio: 20,
-        nivelNecesario: 45,
-        dineroNecesario: 50000000000,
-        recompensa: 500000000
+        id: "magnate_industrial",
+        titulo: "🏭 Magnate industrial",
+        descripcion: "Comprá 5 Fábricas y alcanzá $1.000/s de ganancia neta.",
+        condicion: () => negocios[4].cantidad >= 5 && ingresosPorSegundo >= 1000,
+        progresoTexto: () => `Fábricas: ${negocios[4].cantidad}/5 • Ingresos: ${formatoDinero(ingresosPorSegundo)}/s`,
+        recompensas: { dinero: 300000, empleado: { negocio: 4, tipo: 2, cantidad: 5 } },
+        textoRecompensa: "💰 $300.000 + ⭐ 5 Especialistas en Fábrica"
     },
-
     {
-        nombre: "Imperio financiero",
-        descripcion: "Expandí tu imperio hacia las finanzas.",
-        negocio: 21,
-        nivelNecesario: 50,
-        dineroNecesario: 100000000000,
-        recompensa: 2500000000
+        id: "plantilla_masiva",
+        titulo: "👥 Gran empleador",
+        descripcion: "Alcanzá 50 empleados contratados en todo tu imperio.",
+        condicion: () => negocios.reduce((s, n) => s + contarEmpleados(n), 0) >= 50,
+        progresoTexto: () => `Empleados totales: ${negocios.reduce((s, n) => s + contarEmpleados(n), 0)} / 50`,
+        recompensas: { xp: 1500, empleado: { negocio: 4, tipo: 3, cantidad: 3 } },
+        textoRecompensa: "📚 1.500 XP + 👔 3 Supervisores en Fábrica"
+    },
+    {
+        id: "era_digital",
+        titulo: "💻 Pionero tecnológico",
+        descripcion: "Comprá tu primera Empresa tecnológica.",
+        condicion: () => negocios[5].cantidad >= 1,
+        progresoTexto: () => `Empresas tecnológicas: ${negocios[5].cantidad} / 1`,
+        recompensas: { dinero: 1500000, accion: { indice: 2, cantidad: 2 } },
+        textoRecompensa: "💰 $1.50 M + 🏢 2 Bienes raíces gratis"
+    },
+    {
+        id: "cartera_diversificada",
+        titulo: "📈 Lobo de Wall Street",
+        descripcion: "Tené al menos 10 activos financieros en tu cartera.",
+        condicion: () => inversiones.reduce((s, inv) => s + inv.cantidad, 0) >= 10,
+        progresoTexto: () => `Activos en cartera: ${inversiones.reduce((s, inv) => s + inv.cantidad, 0)} / 10`,
+        recompensas: { xp: 3000, accion: { indice: 3, cantidad: 1 } },
+        textoRecompensa: "📚 3.000 XP + 🪙 1 Fondo de inversión gratis"
+    },
+    {
+        id: "primer_renacimiento",
+        titulo: "🔄 Nuevo comienzo",
+        descripcion: "Completá tu primer Renacimiento.",
+        condicion: () => renacimientos >= 1,
+        progresoTexto: () => `Renacimientos: ${renacimientos} / 1`,
+        recompensas: { dinero: 250000, xp: 2000, accion: { indice: 1, cantidad: 3 } },
+        textoRecompensa: "💰 $250.000 + 📚 2.000 XP + 📈 3 Acciones gratis"
+    },
+    {
+        id: "imperio_turistico",
+        titulo: "🏨 Magnate hotelero",
+        descripcion: "Comprá 3 Hoteles y alcanzá el nivel 25.",
+        condicion: () => negocios[11].cantidad >= 3 && nivel >= 25,
+        progresoTexto: () => `Nivel ${nivel}/25 • Hoteles: ${negocios[11].cantidad}/3`,
+        recompensas: { dinero: 100000000, empleado: { negocio: 11, tipo: 3, cantidad: 10 } },
+        textoRecompensa: "💰 $100.00 M + 👔 10 Supervisores en Hotel"
+    },
+    {
+        id: "multinacional_global",
+        titulo: "✈️ Corporación multinacional",
+        descripcion: "Comprá tu primera Aerolínea.",
+        condicion: () => negocios[20].cantidad >= 1,
+        progresoTexto: () => `Aerolíneas: ${negocios[20].cantidad} / 1`,
+        recompensas: { xp: 15000, accion: { indice: 4, cantidad: 2 } },
+        textoRecompensa: "📚 15.000 XP + 🌎 2 Fondos internacionales gratis"
+    },
+    {
+        id: "imperio_financiero",
+        titulo: "🏦 Dueño del sistema financiero",
+        descripcion: "Comprá un Banco y alcanzá el nivel 50.",
+        condicion: () => negocios[21].cantidad >= 1 && nivel >= 50,
+        progresoTexto: () => `Nivel ${nivel}/50 • Bancos: ${negocios[21].cantidad}/1`,
+        recompensas: { dinero: 50000000000, xp: 50000, accion: { indice: 4, cantidad: 5 } },
+        textoRecompensa: "💰 $50.00 B + 📚 50.000 XP + 🌎 5 Fondos internacionales"
     }
 ];
 
@@ -758,78 +812,128 @@ function actualizarFinanzas() {
 
 
 // ========================================
-// 18. ACTUALIZAR PROGRESIÓN
+// 18. ACTUALIZAR PROGRESIÓN Y RECLAMAR LOGROS
 // ========================================
+
+function reclamarLogro(id) {
+
+    const logro = logrosEmpresariales.find(l => l.id === id);
+    if (!logro || logrosReclamados.includes(id)) return;
+    if (!logro.condicion()) return;
+
+    logrosReclamados.push(id);
+
+    const rec = logro.recompensas;
+
+    if (rec.dinero) {
+        dinero += rec.dinero;
+        dineroAcumulado += rec.dinero;
+    }
+
+    if (rec.xp) {
+        ganarExperiencia(rec.xp);
+    }
+
+    if (rec.empleado) {
+        const neg = negocios[rec.empleado.negocio];
+        if (neg) {
+            // Si aún no tenía unidades de ese negocio, le da 1 base para que los empleados produzcan
+            if (neg.cantidad === 0) neg.cantidad = 1;
+            neg.empleados[rec.empleado.tipo] += rec.empleado.cantidad;
+        }
+    }
+
+    if (rec.accion) {
+        const inv = inversiones[rec.accion.indice];
+        if (inv) {
+            const capitalAnterior = inv.cantidad * inv.costoPromedio;
+            inv.cantidad += rec.accion.cantidad;
+            inv.costoPromedio = (capitalAnterior + (inv.precio * rec.accion.cantidad)) / inv.cantidad;
+        }
+    }
+
+    calcularIngresos();
+    actualizarInterfazDinero();
+    actualizarNegocios();
+    actualizarPersonal();
+    actualizarEstadisticas();
+    actualizarTodoMercado();
+    actualizarProgresion();
+    guardarPartida();
+    guardarInversiones();
+
+    alert(
+        "🏆 ¡Logro reclamado: " + logro.titulo + "!\n\n" +
+        "Recibiste: " + logro.textoRecompensa
+    );
+
+}
 
 function actualizarProgresion() {
 
     const contenedor = document.getElementById("contenido-progresion") || document.getElementById("lista-progresion");
-
     if (!contenedor) return;
 
-    contenedor.innerHTML = "";
+    const completadosCount = logrosEmpresariales.filter(l => logrosReclamados.includes(l.id)).length;
+    const listosParaReclamar = logrosEmpresariales.filter(l => !logrosReclamados.includes(l.id) && l.condicion()).length;
 
-    etapasEmpresariales.forEach((etapa, indice) => {
+    contenedor.innerHTML = `
+        <div class="resumen-logros">
+            <div>
+                <span>🏆 LOGROS COMPLETADOS</span>
+                <strong>${completadosCount} / ${logrosEmpresariales.length}</strong>
+            </div>
+            <div>
+                <span>🎁 RECOMPENSAS LISTAS</span>
+                <strong style="color:${listosParaReclamar > 0 ? "#4ade80" : "#f5c76b"};">${listosParaReclamar}</strong>
+            </div>
+        </div>
+        <div class="grid-logros" id="grid-logros"></div>
+    `;
 
-        const completada = etapaActual > indice + 1;
+    const grid = document.getElementById("grid-logros");
 
-        const actual = etapaActual === indice + 1;
+    logrosEmpresariales.forEach(logro => {
 
-        const bloque = document.createElement("div");
+        const reclamado = logrosReclamados.includes(logro.id);
+        const cumplido = logro.condicion();
 
-        bloque.className = "tarjeta-progresion";
-        bloque.style.marginBottom = "18px";
+        const tarjeta = document.createElement("div");
+        tarjeta.className = `tarjeta-logro ${reclamado ? "reclamado" : cumplido ? "listo" : "bloqueado"}`;
 
-        bloque.innerHTML = `
-            <h3>${etapa.nombre}</h3>
-            <p>${etapa.descripcion}</p>
-            <p>Nivel necesario: ${etapa.nivelNecesario}</p>
-            <p>Dinero necesario: ${formatoDinero(etapa.dineroNecesario)}</p>
-            <p>Recompensa: ${formatoDinero(etapa.recompensa)}</p>
-            <strong>
-                ${completada ? "✅ Completada" : actual ? "⭐ Etapa actual" : "🔒 Bloqueada"}
-            </strong>
+        tarjeta.innerHTML = `
+            <div class="logro-encabezado">
+                <h3>${logro.titulo}</h3>
+                <span class="logro-estado">
+                    ${reclamado ? "✅ Reclamado" : cumplido ? "🎁 ¡Listo!" : "🔒 En curso"}
+                </span>
+            </div>
+            <p class="logro-desc">${logro.descripcion}</p>
+            <p class="logro-progreso">${logro.progresoTexto()}</p>
+            <div class="logro-recompensa">
+                <span>Recompensa:</span>
+                <strong>${logro.textoRecompensa}</strong>
+            </div>
+            <button
+                type="button"
+                class="btn-reclamar-logro"
+                data-id="${logro.id}"
+                ${reclamado || !cumplido ? "disabled" : ""}
+            >
+                ${reclamado ? "RECOMPENSA ENTREGADA" : cumplido ? "🎁 RECLAMAR RECOMPENSA" : "REQUISITOS PENDIENTES"}
+            </button>
         `;
 
-        contenedor.appendChild(bloque);
+        const btn = tarjeta.querySelector(".btn-reclamar-logro");
+        if (btn && cumplido && !reclamado) {
+            btn.addEventListener("click", () => reclamarLogro(logro.id));
+        }
+
+        grid.appendChild(tarjeta);
 
     });
 
-    const etapa = etapasEmpresariales[etapaActual - 1];
-
-    if (!etapa) return;
-
-    const negocio = negocios[etapa.negocio];
-
-    if (
-        nivel >= etapa.nivelNecesario &&
-        dineroAcumulado >= etapa.dineroNecesario &&
-        negocio &&
-        negocio.cantidad > 0
-    ) {
-
-        etapaActual++;
-
-        dinero += etapa.recompensa;
-        dineroAcumulado += etapa.recompensa;
-
-        alert(
-            "¡Nueva etapa desbloqueada!\n\n" +
-            etapa.nombre +
-            "\n\nRecompensa: " +
-            formatoDinero(etapa.recompensa)
-        );
-
-        actualizarInterfazDinero();
-
-        guardarPartida();
-
-        actualizarProgresion();
-
-    }
-
 }
-
 
 // ========================================
 // 19. GUARDAR PARTIDA
@@ -846,6 +950,8 @@ function guardarPartida() {
         experienciaNecesaria,
         renacimientos,
         etapaActual,
+        renacimientos,
+        logrosReclamados,
 
         fechaGuardado: Date.now(),
 
@@ -915,6 +1021,7 @@ function cargarPartida() {
             partida.experienciaNecesaria ?? 100;
 
         renacimientos = partida.renacimientos ?? 0;
+        logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
 
         etapaActual = partida.etapaActual ?? 1;
 

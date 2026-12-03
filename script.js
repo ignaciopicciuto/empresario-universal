@@ -117,7 +117,7 @@ function crearNegocio(nombre, descripcion, precio, ingreso, nivelNecesario, mejo
         nivelNecesario,
         mejoraComprada: false,
         empleados: [0, 0, 0, 0],
-        gerente: -1,
+        gerentes: [false, false, false],
 
         mejora: {
             nombre: mejoraNombre,
@@ -876,21 +876,18 @@ function calcularIngresos() {
 
         ingreso *= (1 + bonificacionEmpleados);
 
-        if (negocio.gerente >= 0) {
+      let bonificacionGerentes = 0;
 
-            const gerente = tiposGerentes[negocio.gerente];
-
-            if (gerente) {
-
-                ingreso *= (1 + gerente.bonificacion);
-
-                gastosOperativosPorSegundo += gerente.sueldo * multiplicadorSueldos;
-
-            }
-
+        if (Array.isArray(negocio.gerentes)) {
+            negocio.gerentes.forEach((activo, indice) => {
+                if (activo && tiposGerentes[indice]) {
+                    bonificacionGerentes += tiposGerentes[indice].bonificacion;
+                    gastosOperativosPorSegundo += tiposGerentes[indice].sueldo * multiplicadorSueldos;
+                }
+            });
         }
 
-        ingresosBrutosPorSegundo += ingreso;
+        ingreso *= (1 + bonificacionGerentes);
 
     });
 
@@ -973,7 +970,7 @@ function actualizarEstadisticas() {
 
     if (personalTotal) {
         const totalEmpleados = negocios.reduce(
-            (suma, negocio) => suma + contarEmpleados(negocio) + (negocio.gerente >= 0 ? 1 : 0),
+            (suma, negocio) => suma + contarEmpleados(negocio) + (Array.isArray(negocio.gerentes) ? negocio.gerentes.filter(Boolean).length : 0),
             0
         );
         personalTotal.textContent = totalEmpleados;
@@ -1665,7 +1662,7 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 
 
 // ========================================
-// 25. CONTRATAR O ASCENDER GERENTES
+// 25. CONTRATAR GERENTES (INDEPENDIENTES)
 // ========================================
 
 function contratarGerente(indiceNegocio, indiceGerente) {
@@ -1680,13 +1677,12 @@ function contratarGerente(indiceNegocio, indiceGerente) {
         return;
     }
 
-    if (negocio.gerente === indiceGerente) {
-        alert("Este gerente ya está contratado en este negocio.");
-        return;
+    if (!Array.isArray(negocio.gerentes)) {
+        negocio.gerentes = [false, false, false];
     }
 
-    if (negocio.gerente > indiceGerente) {
-        alert("Este negocio ya cuenta con un gerente de mayor categoría.");
+    if (negocio.gerentes[indiceGerente]) {
+        alert("Este gerente ya está contratado en este negocio.");
         return;
     }
 
@@ -1697,7 +1693,7 @@ function contratarGerente(indiceNegocio, indiceGerente) {
 
     dinero -= gerente.precio;
 
-    negocio.gerente = indiceGerente;
+    negocio.gerentes[indiceGerente] = true;
 
     ganarExperiencia(experienciaPorCompra(gerente.precio, 0.6));
 
@@ -1710,7 +1706,6 @@ function contratarGerente(indiceNegocio, indiceGerente) {
     guardarPartida();
 
 }
-
 
 // ========================================
 // 26. MOSTRAR NEGOCIOS
@@ -1988,7 +1983,7 @@ function realizarRenacimiento() {
         negocio.multiplicador = 1;
         negocio.mejoraComprada = false;
         negocio.empleados = [0, 0, 0, 0];
-        negocio.gerente = -1;
+        negocio.gerentes = [false, false, false];
     });
 
     mejorasGenerales.forEach(mejora => {
@@ -2185,22 +2180,57 @@ function actualizarPersonal() {
         </div>
 
         <hr>
+<h4>💼 Gerencia empresarial</h4>
 
-        <h4>💼 Gerencia empresarial</h4>
+        <div class="gerentes">
 
-        ${
-            gerenteActual
-            ? `
-                <p class="estado-gerente-activo">
-                    ✅ Gerente actual: <strong>${gerenteActual.nombre}</strong>
-                    (Bonificación: <strong>+${Math.round(gerenteActual.bonificacion * 100)}%</strong> •
-                    Sueldo: ${formatoDineroDetallado(gerenteActual.sueldo * multiplicadorSueldos)}/s)
-                </p>
-            `
-            : `
-                <p>Este negocio todavía no tiene gerente asignado.</p>
-            `
-        }
+            ${tiposGerentes.map((gerente, i) => {
+
+                const contratado = Array.isArray(negocio.gerentes) && negocio.gerentes[i];
+                const puedePagar = !contratado && dinero >= gerente.precio;
+
+                return `
+
+                    <div class="gerente">
+
+                        <h4>${gerente.nombre}</h4>
+
+                        <p>
+                            Bonificación:
+                            <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
+                        </p>
+
+                        <p>
+                            Sueldo:
+                            ${formatoDineroDetallado(gerente.sueldo * multiplicadorSueldos)}/s
+                        </p>
+
+                        <p>
+                            Contratación:
+                            <strong>${formatoDinero(gerente.precio)}</strong>
+                        </p>
+
+                        <button
+                            class="contratar-gerente"
+                            data-gerente="${i}"
+                            ${contratado || !puedePagar ? "disabled" : ""}
+                        >
+                            ${
+                                contratado
+                                ? "✅ CONTRATADO"
+                                : !puedePagar
+                                ? "SIN FONDOS"
+                                : "CONTRATAR GERENTE"
+                            }
+                        </button>
+
+                    </div>
+
+                `;
+
+            }).join("")}
+
+        </div>
 
         <div class="gerentes">
 
@@ -3558,7 +3588,7 @@ function iniciarMenuInicio() {
                 negocio.multiplicador = 1;
                 negocio.mejoraComprada = false;
                 negocio.empleados = [0, 0, 0, 0];
-                negocio.gerente = -1;
+                negocio.gerentes = [false, false, false];
             });
 
             mejorasGenerales.forEach(mejora => {

@@ -2779,7 +2779,12 @@ function crearInterfazInversiones() {
         actualizarTodoMercado();
     }
 }
+// ========================================
+// INICIALIZAR INTERFAZ DEL JUEGO
+// ========================================
 
+actualizarNegocios();
+actualizarPersonal();
 
 // ========================================
 // FIN DEL SISTEMA

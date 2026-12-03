@@ -346,22 +346,22 @@ const etapasEmpresariales = [
     },
 
     {
-    nombre: "Multinacional",
-    descripcion: "Convertí tu empresa en una corporación internacional.",
-    negocio: 20,
-    nivelNecesario: 45,
-    dineroNecesario: 50000000000,
-    recompensa: 500000000
-},
+        nombre: "Multinacional",
+        descripcion: "Convertí tu empresa en una corporación internacional.",
+        negocio: 20,
+        nivelNecesario: 45,
+        dineroNecesario: 50000000000,
+        recompensa: 500000000
+    },
 
-{
-    nombre: "Imperio financiero",
-    descripcion: "Expandí tu imperio hacia las finanzas.",
-    negocio: 21,
-    nivelNecesario: 50,
-    dineroNecesario: 100000000000,
-    recompensa: 2500000000
-}
+    {
+        nombre: "Imperio financiero",
+        descripcion: "Expandí tu imperio hacia las finanzas.",
+        negocio: 21,
+        nivelNecesario: 50,
+        dineroNecesario: 100000000000,
+        recompensa: 2500000000
+    }
 ];
 
 
@@ -564,7 +564,7 @@ function calcularMultiplicadorGeneral() {
 
 
 // ========================================
-// 13. LÍMITE DE EMPLEADOS
+// 13. LÍMITE DE EMPLEADOS (INDEPENDIENTE POR TIPO)
 // ========================================
 
 function obtenerLimiteEmpleados(negocio) {
@@ -572,17 +572,22 @@ function obtenerLimiteEmpleados(negocio) {
     if (!negocio) return 0;
 
     const precio = negocio.precioInicial;
+    let limiteBase = 25;
 
-    if (precio < 1000) return 5;
-    if (precio < 10000) return 10;
-    if (precio < 100000) return 20;
-    if (precio < 1000000) return 35;
-    if (precio < 10000000) return 50;
-    if (precio < 100000000) return 75;
-    if (precio < 1000000000) return 100;
-    if (precio < 10000000000) return 150;
+    if (precio < 1000) limiteBase = 25;
+    else if (precio < 10000) limiteBase = 50;
+    else if (precio < 100000) limiteBase = 100;
+    else if (precio < 1000000) limiteBase = 175;
+    else if (precio < 10000000) limiteBase = 250;
+    else if (precio < 100000000) limiteBase = 400;
+    else if (precio < 1000000000) limiteBase = 600;
+    else if (precio < 10000000000) limiteBase = 850;
+    else limiteBase = 1200;
 
-    return 250;
+    // Cada unidad comprada del negocio suma +5 de capacidad por puesto
+    const extraPorUnidades = negocio.cantidad * 5;
+
+    return limiteBase + extraPorUnidades;
 
 }
 
@@ -673,14 +678,14 @@ function calcularIngresos() {
 function actualizarInterfazDinero() {
 
     const dineroElemento = document.getElementById("dinero");
-    const ingresosElemento = document.getElementById("ingresos-segundo");
+    const ingresosElemento = document.getElementById("ingresos") || document.getElementById("ingresos-segundo");
 
     if (dineroElemento) {
         dineroElemento.textContent = formatoDinero(dinero);
     }
 
     if (ingresosElemento) {
-        ingresosElemento.textContent = formatoDinero(ingresosPorSegundo);
+        ingresosElemento.textContent = formatoDinero(ingresosPorSegundo) + "/s";
     }
 
 }
@@ -694,32 +699,48 @@ function actualizarEstadisticas() {
 
     actualizarInterfazDinero();
 
+    const capitalPanel = document.getElementById("capital-panel");
     const acumulado = document.getElementById("dinero-acumulado");
     const ingresosBrutos = document.getElementById("ingresos-brutos");
     const gastos = document.getElementById("gastos-operativos");
-    const cantidadNegocios = document.getElementById("cantidad-negocios");
+    const gananciaNeta = document.getElementById("ganancia-neta");
+    const negociosActivos = document.getElementById("negocios-activos") || document.getElementById("cantidad-negocios");
+    const personalTotal = document.getElementById("personal-total");
+
+    if (capitalPanel) {
+        capitalPanel.textContent = formatoDinero(dinero);
+    }
 
     if (acumulado) {
         acumulado.textContent = formatoDinero(dineroAcumulado);
     }
 
     if (ingresosBrutos) {
-        ingresosBrutos.textContent = formatoDinero(ingresosBrutosPorSegundo);
+        ingresosBrutos.textContent = formatoDinero(ingresosBrutosPorSegundo) + "/s";
     }
 
     if (gastos) {
-        gastos.textContent = formatoDinero(gastosOperativosPorSegundo);
+        gastos.textContent = formatoDinero(gastosOperativosPorSegundo) + "/s";
     }
 
-    if (cantidadNegocios) {
+    if (gananciaNeta) {
+        gananciaNeta.textContent = formatoDinero(ingresosPorSegundo) + "/s";
+    }
 
+    if (negociosActivos) {
         const total = negocios.reduce(
             (suma, negocio) => suma + negocio.cantidad,
             0
         );
+        negociosActivos.textContent = total;
+    }
 
-        cantidadNegocios.textContent = total;
-
+    if (personalTotal) {
+        const totalEmpleados = negocios.reduce(
+            (suma, negocio) => suma + contarEmpleados(negocio) + (negocio.gerente >= 0 ? 1 : 0),
+            0
+        );
+        personalTotal.textContent = totalEmpleados;
     }
 
 }
@@ -731,21 +752,7 @@ function actualizarEstadisticas() {
 
 function actualizarFinanzas() {
 
-    const balance = document.getElementById("balance-financiero");
-    const ingresos = document.getElementById("finanzas-ingresos");
-    const gastos = document.getElementById("finanzas-gastos");
-
-    if (balance) {
-        balance.textContent = formatoDinero(ingresosPorSegundo);
-    }
-
-    if (ingresos) {
-        ingresos.textContent = formatoDinero(ingresosBrutosPorSegundo);
-    }
-
-    if (gastos) {
-        gastos.textContent = formatoDinero(gastosOperativosPorSegundo);
-    }
+    actualizarEstadisticas();
 
 }
 
@@ -756,7 +763,7 @@ function actualizarFinanzas() {
 
 function actualizarProgresion() {
 
-    const contenedor = document.getElementById("lista-progresion");
+    const contenedor = document.getElementById("contenido-progresion") || document.getElementById("lista-progresion");
 
     if (!contenedor) return;
 
@@ -771,6 +778,7 @@ function actualizarProgresion() {
         const bloque = document.createElement("div");
 
         bloque.className = "tarjeta-progresion";
+        bloque.style.marginBottom = "18px";
 
         bloque.innerHTML = `
             <h3>${etapa.nombre}</h3>
@@ -1036,7 +1044,6 @@ if (botonTrabajar) {
 // 22. COMPRAR NEGOCIOS (COMPRA MÚLTIPLE)
 // ========================================
 
-// Cantidad seleccionada: 1, 10, 100 o "max".
 let cantidadCompra = 1;
 
 function calcularCostoCompra(indice, cantidad) {
@@ -1064,7 +1071,6 @@ function calcularCantidadMaxima(indice) {
     let precio = negocio.precio;
     let cantidad = 0;
 
-    // Límite de seguridad para evitar ciclos excesivamente largos.
     while (saldo >= precio && cantidad < 10000) {
         saldo -= precio;
         cantidad++;
@@ -1126,7 +1132,6 @@ function comprarNegocio(indice) {
     guardarPartida();
 }
 
-// Crea los controles aunque el HTML no tenga el selector escrito.
 function iniciarSelectorCompras() {
 
     const lista = document.getElementById("lista-negocios");
@@ -1147,7 +1152,6 @@ function iniciarSelectorCompras() {
         lista.parentElement.insertBefore(selector, lista);
     }
 
-    // Estilos propios para que los botones no dependan de style.css.
     selector.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;padding:14px;background:#172033;border:1px solid #b88a35;border-radius:10px;color:#f5c76b;";
 
     selector.querySelectorAll(".boton-cantidad").forEach(boton => {
@@ -1231,45 +1235,37 @@ function comprarMejora(indice) {
 
 
 // ========================================
-// 24. CONTRATAR EMPLEADOS
+// 24. CONTRATAR EMPLEADOS (INDEPENDIENTE POR TIPO)
 // ========================================
 
 function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 
     const negocio = negocios[indiceNegocio];
-
     const empleado = tiposEmpleados[indiceEmpleado];
 
     if (!negocio || !empleado) return;
 
     if (negocio.cantidad === 0) {
-
         alert("Primero necesitás comprar este negocio.");
-
         return;
-
     }
 
-    const empleadosActuales = contarEmpleados(negocio);
-    const limiteEmpleados = obtenerLimiteEmpleados(negocio);
+    const cantidadDeEsteTipo = negocio.empleados[indiceEmpleado];
+    const limitePorTipo = obtenerLimiteEmpleados(negocio);
 
-    if (empleadosActuales >= limiteEmpleados) {
-
+    if (cantidadDeEsteTipo >= limitePorTipo) {
         alert(
-            "Alcanzaste el límite de empleados para este negocio: " +
-            limiteEmpleados
+            "Alcanzaste el límite máximo para " +
+            empleado.nombre +
+            " en este negocio (" + limitePorTipo + ").\n" +
+            "Comprá más unidades del negocio para ampliar la capacidad."
         );
-
         return;
-
     }
 
     if (dinero < empleado.precio) {
-
         alert("No tenés suficiente dinero.");
-
         return;
-
     }
 
     dinero -= empleado.precio;
@@ -1378,7 +1374,7 @@ function actualizarNegocios() {
 
             <p>Nivel necesario: ${negocio.nivelNecesario}</p>
 
-            <p>Empleados: ${contarEmpleados(negocio)} / ${obtenerLimiteEmpleados(negocio)}</p>
+            <p>Empleados totales: ${contarEmpleados(negocio)} / ${obtenerLimiteEmpleados(negocio) * tiposEmpleados.length}</p>
 
             ${
                 desbloqueado
@@ -1431,6 +1427,8 @@ function actualizarNegocios() {
     });
 
 }
+
+
 // ========================================
 // 27. FUNCIONES AUXILIARES
 // ========================================
@@ -1464,7 +1462,10 @@ function actualizarRenacimiento() {
     const costo = obtenerCostoRenacimiento();
 
     const dineroNecesario =
-        document.getElementById("dinero-renacimiento");
+        document.getElementById("costo-renacimiento") || document.getElementById("dinero-renacimiento");
+
+    const bonificacion =
+        document.getElementById("bonificacion-renacimiento");
 
     const multiplicador =
         document.getElementById("multiplicador-renacimiento");
@@ -1472,11 +1473,18 @@ function actualizarRenacimiento() {
     const cantidad =
         document.getElementById("cantidad-renacimientos");
 
+    const estado =
+        document.getElementById("estado-renacimiento");
+
     const boton =
         document.getElementById("boton-renacimiento");
 
     if (dineroNecesario) {
         dineroNecesario.textContent = formatoDinero(costo);
+    }
+
+    if (bonificacion) {
+        bonificacion.textContent = "+" + (renacimientos * 25) + "%";
     }
 
     if (multiplicador) {
@@ -1488,8 +1496,18 @@ function actualizarRenacimiento() {
         cantidad.textContent = renacimientos;
     }
 
+    if (estado) {
+        estado.textContent = dinero >= costo
+            ? "✅ ¡Ya podés renacer y obtener +25% permanente!"
+            : "Todavía no podés renacer.";
+    }
+
     if (boton) {
         boton.disabled = dinero < costo;
+        if (!boton.dataset.conectado) {
+            boton.dataset.conectado = "si";
+            boton.addEventListener("click", realizarRenacimiento);
+        }
     }
 
 }
@@ -1519,8 +1537,6 @@ function realizarRenacimiento() {
     multiplicadorRenacimiento =
         1 + (renacimientos * 0.25);
 
-    // Reiniciar dinero y progresión.
-
     dinero = 100;
     dineroAcumulado = 100;
 
@@ -1529,8 +1545,6 @@ function realizarRenacimiento() {
     experienciaNecesaria = 100;
 
     etapaActual = 1;
-
-    // Reiniciar negocios.
 
     negocios.forEach(negocio => {
 
@@ -1548,15 +1562,11 @@ function realizarRenacimiento() {
 
     });
 
-    // Reiniciar mejoras generales.
-
     mejorasGenerales.forEach(mejora => {
 
         mejora.comprada = false;
 
     });
-
-    // Mantener el beneficio permanente.
 
     calcularMultiplicadorGeneral();
 
@@ -1615,10 +1625,7 @@ function actualizarPersonal() {
         }
 
         const gerenteActual = tiposGerentes[negocio.gerente];
-
-        const empleadosActuales = contarEmpleados(negocio);
-
-        const limite = obtenerLimiteEmpleados(negocio);
+        const limitePorTipo = obtenerLimiteEmpleados(negocio);
 
         tarjeta.innerHTML = `
 
@@ -1631,53 +1638,50 @@ function actualizarPersonal() {
             <h4>👷 Empleados</h4>
 
             <p>
-                Personal contratado:
-                ${empleadosActuales} / ${limite}
-            </p>
-
-            <p>
-                La capacidad aumenta al comprar más unidades
-                de este negocio.
+                Cada puesto tiene su propio límite independiente
+                (aumenta +5 por cada unidad del negocio).
             </p>
 
             <div class="empleados">
 
-                ${tiposEmpleados.map((empleado, i) => `
+                ${tiposEmpleados.map((empleado, i) => {
+                    
+                    const contratadosTipo = negocio.empleados[i];
+                    const lleno = contratadosTipo >= limitePorTipo;
 
-                    <div class="empleado">
+                    return `
+                        <div class="empleado">
 
-                        <h4>${empleado.nombre}</h4>
+                            <h4>${empleado.nombre}</h4>
 
-                        <p>Contratados: ${negocio.empleados[i]}</p>
+                            <p>Contratados: <strong>${contratadosTipo} / ${limitePorTipo}</strong></p>
 
-                        <p>
-                            Bonificación:
-                            +${empleado.bonificacion * 100}%
-                        </p>
+                            <p>
+                                Bonificación:
+                                +${Math.round(empleado.bonificacion * 100)}%
+                            </p>
 
-                        <p>
-                            Sueldo:
-                            ${formatoDineroDetallado(empleado.sueldo)}/s
-                        </p>
+                            <p>
+                                Sueldo:
+                                ${formatoDineroDetallado(empleado.sueldo)}/s
+                            </p>
 
-                        <p>
-                            Contratación:
-                            ${formatoDinero(empleado.precio)}
-                        </p>
+                            <p>
+                                Contratación:
+                                ${formatoDinero(empleado.precio)}
+                            </p>
 
-                        <button
-                            class="contratar"
-                            data-empleado="${i}"
-                            ${empleadosActuales >= limite ? "disabled" : ""}
-                        >
-                            ${empleadosActuales >= limite
-                                ? "LÍMITE ALCANZADO"
-                                : "CONTRATAR"}
-                        </button>
+                            <button
+                                class="contratar"
+                                data-empleado="${i}"
+                                ${lleno ? "disabled" : ""}
+                            >
+                                ${lleno ? "LÍMITE ALCANZADO" : "CONTRATAR"}
+                            </button>
 
-                    </div>
-
-                `).join("")}
+                        </div>
+                    `;
+                }).join("")}
 
             </div>
 
@@ -1692,7 +1696,7 @@ function actualizarPersonal() {
 
                     <p>
                         Bonificación:
-                        +${gerenteActual.bonificacion * 100}%
+                        +${Math.round(gerenteActual.bonificacion * 100)}%
                     </p>
 
                     <p>
@@ -1710,7 +1714,6 @@ function actualizarPersonal() {
                 ${tiposGerentes.map((gerente, i) => {
 
                     const contratado = negocio.gerente === i;
-
                     const categoriaSuperada = negocio.gerente > i;
 
                     return `
@@ -1721,7 +1724,7 @@ function actualizarPersonal() {
 
                             <p>
                                 Bonificación:
-                                +${gerente.bonificacion * 100}%
+                                +${Math.round(gerente.bonificacion * 100)}%
                             </p>
 
                             <p>
@@ -2759,21 +2762,13 @@ function crearInterfazInversiones() {
 
 function iniciarJuego() {
 
-    // Recuperar partidas guardadas.
-
     cargarPartida();
 
     cargarInversiones();
 
-
-    // Calcular ingresos y multiplicadores.
-
     calcularMultiplicadorGeneral();
 
     calcularIngresos();
-
-
-    // Actualizar todas las secciones.
 
     actualizarNegocios();
 
@@ -2793,14 +2788,9 @@ function iniciarJuego() {
 
     actualizarTodoMercado();
 
-
     console.log("Imperio Económico iniciado correctamente.");
 
 }
-console.log("PRUEBA: iniciarJuego existe");
-console.log(typeof iniciarJuego);
-
-// Ejecutar el inicio del juego.
 
 iniciarJuego();
 
@@ -2861,9 +2851,6 @@ setInterval(() => {
 }, 10000);
 
 
-// ========================================
-// FIN DEL SISTEMA
-// ========================================
 // ========================================
 // GUARDAR AL SALIR DEL JUEGO
 // ========================================

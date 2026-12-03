@@ -1591,10 +1591,11 @@ function realizarRenacimiento() {
 
 }
 
+// ========================================
+// 29. MOSTRAR PERSONAL (PESTAÑAS POR EMPRESA)
+// ========================================
 
-// ========================================
-// 29. MOSTRAR PERSONAL
-// ========================================
+let empresaPersonalSeleccionada = 0;
 
 function actualizarPersonal() {
 
@@ -1602,197 +1603,219 @@ function actualizarPersonal() {
 
     if (!lista) return;
 
+    // Si la empresa seleccionada no está comprada, elegir la primera comprada disponible
+    if (!negocios[empresaPersonalSeleccionada] || negocios[empresaPersonalSeleccionada].cantidad === 0) {
+        const primeraComprada = negocios.findIndex(n => n.cantidad > 0);
+        if (primeraComprada !== -1) {
+            empresaPersonalSeleccionada = primeraComprada;
+        }
+    }
+
     lista.innerHTML = "";
 
-    negocios.forEach((negocio, indiceNegocio) => {
+    // Contenedor general en columna única para las pestañas + panel
+    lista.style.display = "flex";
+    lista.style.flexDirection = "column";
+    lista.style.gap = "20px";
 
-        const tarjeta = document.createElement("div");
+    // 1. Barra de pestañas de empresas
+    const barraPestanas = document.createElement("div");
+    barraPestanas.className = "pestanas-empresas";
 
-        tarjeta.className = "tarjeta-personal";
+    negocios.forEach((negocio, indice) => {
+        const activa = indice === empresaPersonalSeleccionada;
+        const comprada = negocio.cantidad > 0;
 
-        if (negocio.cantidad === 0) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pestana-empresa ${activa ? "activa" : ""} ${!comprada ? "bloqueada" : ""}`;
+        btn.innerHTML = comprada
+            ? `${negocio.nombre} <span class="badge-unidades">(${negocio.cantidad})</span>`
+            : `🔒 ${negocio.nombre}`;
 
-            tarjeta.innerHTML = `
-                <h3>${negocio.nombre}</h3>
-                <p>🔒 Primero necesitás comprar este negocio.</p>
-                <p>Nivel necesario: ${negocio.nivelNecesario}</p>
-            `;
-
-            lista.appendChild(tarjeta);
-
-            return;
-
-        }
-
-        const gerenteActual = tiposGerentes[negocio.gerente];
-        const limitePorTipo = obtenerLimiteEmpleados(negocio);
-
-        tarjeta.innerHTML = `
-
-            <h3>${negocio.nombre}</h3>
-
-            <p>Unidades de negocio: ${negocio.cantidad}</p>
-
-            <hr>
-
-            <h4>👷 Empleados</h4>
-
-            <p>
-                Cada puesto tiene su propio límite independiente
-                (aumenta +5 por cada unidad del negocio).
-            </p>
-
-            <div class="empleados">
-
-                ${tiposEmpleados.map((empleado, i) => {
-                    
-                    const contratadosTipo = negocio.empleados[i];
-                    const lleno = contratadosTipo >= limitePorTipo;
-
-                    return `
-                        <div class="empleado">
-
-                            <h4>${empleado.nombre}</h4>
-
-                            <p>Contratados: <strong>${contratadosTipo} / ${limitePorTipo}</strong></p>
-
-                            <p>
-                                Bonificación:
-                                +${Math.round(empleado.bonificacion * 100)}%
-                            </p>
-
-                            <p>
-                                Sueldo:
-                                ${formatoDineroDetallado(empleado.sueldo)}/s
-                            </p>
-
-                            <p>
-                                Contratación:
-                                ${formatoDinero(empleado.precio)}
-                            </p>
-
-                            <button
-                                class="contratar"
-                                data-empleado="${i}"
-                                ${lleno ? "disabled" : ""}
-                            >
-                                ${lleno ? "LÍMITE ALCANZADO" : "CONTRATAR"}
-                            </button>
-
-                        </div>
-                    `;
-                }).join("")}
-
-            </div>
-
-            <hr>
-
-            <h4>💼 Gerencia empresarial</h4>
-
-            ${
-                gerenteActual
-                ? `
-                    <p>Gerente actual: ${gerenteActual.nombre}</p>
-
-                    <p>
-                        Bonificación:
-                        +${Math.round(gerenteActual.bonificacion * 100)}%
-                    </p>
-
-                    <p>
-                        Sueldo:
-                        ${formatoDineroDetallado(gerenteActual.sueldo)}/s
-                    </p>
-                `
-                : `
-                    <p>Este negocio todavía no tiene gerente.</p>
-                `
-            }
-
-            <div class="gerentes">
-
-                ${tiposGerentes.map((gerente, i) => {
-
-                    const contratado = negocio.gerente === i;
-                    const categoriaSuperada = negocio.gerente > i;
-
-                    return `
-
-                        <div class="gerente">
-
-                            <h4>${gerente.nombre}</h4>
-
-                            <p>
-                                Bonificación:
-                                +${Math.round(gerente.bonificacion * 100)}%
-                            </p>
-
-                            <p>
-                                Sueldo:
-                                ${formatoDineroDetallado(gerente.sueldo)}/s
-                            </p>
-
-                            <p>
-                                Contratación:
-                                ${formatoDinero(gerente.precio)}
-                            </p>
-
-                            <button
-                                class="contratar-gerente"
-                                data-gerente="${i}"
-                                ${negocio.gerente >= 0 ? "disabled" : ""}
-                            >
-                                ${
-                                    contratado
-                                    ? "GERENTE ACTUAL"
-                                    : categoriaSuperada
-                                    ? "CATEGORÍA SUPERADA"
-                                    : "CONTRATAR GERENTE"
-                                }
-                            </button>
-
-                        </div>
-
-                    `;
-
-                }).join("")}
-
-            </div>
-
-        `;
-
-        tarjeta.querySelectorAll(".contratar").forEach(boton => {
-
-            boton.addEventListener("click", () => {
-
-                contratarEmpleado(
-                    indiceNegocio,
-                    Number(boton.dataset.empleado)
-                );
-
-            });
-
+        btn.addEventListener("click", () => {
+            empresaPersonalSeleccionada = indice;
+            actualizarPersonal();
         });
 
-        tarjeta.querySelectorAll(".contratar-gerente").forEach(boton => {
-
-            boton.addEventListener("click", () => {
-
-                contratarGerente(
-                    indiceNegocio,
-                    Number(boton.dataset.gerente)
-                );
-
-            });
-
-        });
-
-        lista.appendChild(tarjeta);
-
+        barraPestanas.appendChild(btn);
     });
 
-}
+    lista.appendChild(barraPestanas);
 
+    // 2. Panel de la empresa seleccionada
+    const negocio = negocios[empresaPersonalSeleccionada];
+    if (!negocio) return;
+
+    const panel = document.createElement("div");
+    panel.className = "panel-empresa-personal";
+
+    if (negocio.cantidad === 0) {
+        panel.innerHTML = `
+            <div class="empresa-bloqueada-aviso">
+                <h3>🔒 ${negocio.nombre}</h3>
+                <p>Todavía no compraste ninguna unidad de este negocio.</p>
+                <p>Nivel necesario para desbloquearlo: <strong>${negocio.nivelNecesario}</strong></p>
+            </div>
+        `;
+        lista.appendChild(panel);
+        return;
+    }
+
+    const gerenteActual = tiposGerentes[negocio.gerente];
+    const limitePorTipo = obtenerLimiteEmpleados(negocio);
+
+    panel.innerHTML = `
+
+        <div class="encabezado-empresa-personal">
+            <div>
+                <h3>${negocio.nombre}</h3>
+                <p>${negocio.descripcion}</p>
+            </div>
+            <div class="resumen-capacidad-personal">
+                <span>Unidades activas: <strong>${negocio.cantidad}</strong></span>
+                <span>Límite por puesto: <strong>${limitePorTipo}</strong></span>
+            </div>
+        </div>
+
+        <hr>
+
+        <h4>👷 Plantilla de empleados (capacidad independiente por puesto)</h4>
+
+        <div class="empleados">
+
+            ${tiposEmpleados.map((empleado, i) => {
+
+                const contratadosTipo = negocio.empleados[i];
+                const lleno = contratadosTipo >= limitePorTipo;
+
+                return `
+                    <div class="empleado">
+
+                        <h4>${empleado.nombre}</h4>
+
+                        <p>Contratados: <strong>${contratadosTipo} / ${limitePorTipo}</strong></p>
+
+                        <p>
+                            Bonificación:
+                            <strong style="color:#4ade80;">+${Math.round(empleado.bonificacion * 100)}%</strong>
+                        </p>
+
+                        <p>
+                            Sueldo:
+                            ${formatoDineroDetallado(empleado.sueldo)}/s
+                        </p>
+
+                        <p>
+                            Contratación:
+                            <strong>${formatoDinero(empleado.precio)}</strong>
+                        </p>
+
+                        <button
+                            class="contratar"
+                            data-empleado="${i}"
+                            ${lleno ? "disabled" : ""}
+                        >
+                            ${lleno ? "LÍMITE ALCANZADO" : "CONTRATAR"}
+                        </button>
+
+                    </div>
+                `;
+            }).join("")}
+
+        </div>
+
+        <hr>
+
+        <h4>💼 Gerencia empresarial</h4>
+
+        ${
+            gerenteActual
+            ? `
+                <p class="estado-gerente-activo">
+                    ✅ Gerente actual: <strong>${gerenteActual.nombre}</strong>
+                    (Bonificación: <strong>+${Math.round(gerenteActual.bonificacion * 100)}%</strong> •
+                    Sueldo: ${formatoDineroDetallado(gerenteActual.sueldo)}/s)
+                </p>
+            `
+            : `
+                <p>Este negocio todavía no tiene gerente asignado.</p>
+            `
+        }
+
+        <div class="gerentes">
+
+            ${tiposGerentes.map((gerente, i) => {
+
+                const contratado = negocio.gerente === i;
+                const categoriaSuperada = negocio.gerente > i;
+
+                return `
+
+                    <div class="gerente">
+
+                        <h4>${gerente.nombre}</h4>
+
+                        <p>
+                            Bonificación:
+                            <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
+                        </p>
+
+                        <p>
+                            Sueldo:
+                            ${formatoDineroDetallado(gerente.sueldo)}/s
+                        </p>
+
+                        <p>
+                            Contratación:
+                            <strong>${formatoDinero(gerente.precio)}</strong>
+                        </p>
+
+                        <button
+                            class="contratar-gerente"
+                            data-gerente="${i}"
+                            ${negocio.gerente >= 0 ? "disabled" : ""}
+                        >
+                            ${
+                                contratado
+                                ? "GERENTE ACTUAL"
+                                : categoriaSuperada
+                                ? "CATEGORÍA SUPERADA"
+                                : "CONTRATAR GERENTE"
+                            }
+                        </button>
+
+                    </div>
+
+                `;
+
+            }).join("")}
+
+        </div>
+
+    `;
+
+    panel.querySelectorAll(".contratar").forEach(boton => {
+        boton.addEventListener("click", () => {
+            contratarEmpleado(
+                empresaPersonalSeleccionada,
+                Number(boton.dataset.empleado)
+            );
+        });
+    });
+
+    panel.querySelectorAll(".contratar-gerente").forEach(boton => {
+        boton.addEventListener("click", () => {
+            contratarGerente(
+                empresaPersonalSeleccionada,
+                Number(boton.dataset.gerente)
+            );
+        });
+    });
+
+    lista.appendChild(panel);
+
+}
 
 // ========================================
 // 30. COMPRAR MEJORAS GENERALES

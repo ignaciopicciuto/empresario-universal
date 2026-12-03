@@ -1370,3 +1370,111 @@ button:disabled {
 .modal-inicio-contenido button {
     width: 100%;
 }
+/* ==================================================
+   PESTAÑAS DE PERSONAL POR EMPRESA
+================================================== */
+
+.pestanas-empresas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #151b27;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #374151;
+}
+
+.pestana-empresa {
+    width: auto !important;
+    margin-top: 0 !important;
+    padding: 10px 15px !important;
+    background: #1f2937 !important;
+    color: #e5e7eb !important;
+    border: 1px solid #374151 !important;
+    border-radius: 8px !important;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.pestana-empresa:hover {
+    border-color: #d6a84f !important;
+    background: #263449 !important;
+    transform: translateY(-1px);
+}
+
+.pestana-empresa.activa {
+    background: #d6a84f !important;
+    color: #111827 !important;
+    border-color: #f5c76b !important;
+}
+
+.pestana-empresa.bloqueada {
+    opacity: 0.55;
+    font-weight: normal;
+}
+
+.badge-unidades {
+    opacity: 0.85;
+    font-size: 12px;
+}
+
+.panel-empresa-personal {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 14px;
+    padding: 26px;
+}
+
+.panel-empresa-personal:hover {
+    transform: none !important;
+}
+
+.encabezado-empresa-personal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.encabezado-empresa-personal h3 {
+    font-size: 22px !important;
+    margin-bottom: 5px !important;
+}
+
+.resumen-capacidad-personal {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #111827;
+    padding: 10px 16px;
+    border-radius: 9px;
+    border: 1px solid #374151;
+    font-size: 13px;
+    color: #d1d5db;
+}
+
+.resumen-capacidad-personal strong {
+    color: #f5c76b;
+}
+
+.estado-gerente-activo {
+    background: #123b2b;
+    border: 1px solid #166534;
+    color: #4ade80 !important;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.empresa-bloqueada-aviso {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.empresa-bloqueada-aviso h3 {
+    font-size: 22px !important;
+    margin-bottom: 10px !important;
+}

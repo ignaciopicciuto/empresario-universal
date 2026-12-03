@@ -1507,8 +1507,31 @@ function comprarMejora(indice) {
 
 
 // ========================================
-// 24. CONTRATAR EMPLEADOS (INDEPENDIENTE POR TIPO)
+// 24. CONTRATAR EMPLEADOS (COMPRA MÚLTIPLE E INDEPENDIENTE)
 // ========================================
+
+let cantidadContratacionEmpleados = 1;
+
+function calcularCantidadEmpleadosAContratar(negocio, indiceEmpleado) {
+    const empleado = tiposEmpleados[indiceEmpleado];
+    if (!negocio || !empleado || negocio.cantidad === 0) return 0;
+
+    const contratadosActual = negocio.empleados[indiceEmpleado];
+    const limitePorTipo = obtenerLimiteEmpleados(negocio);
+    const espacioDisponible = Math.max(0, limitePorTipo - contratadosActual);
+
+    if (espacioDisponible <= 0) return 0;
+
+    const maxPorDinero = Math.floor(dinero / empleado.precio);
+    if (maxPorDinero <= 0) return 0;
+
+    if (cantidadContratacionEmpleados === "max") {
+        return Math.min(espacioDisponible, maxPorDinero);
+    }
+
+    const solicitados = Math.max(1, Number(cantidadContratacionEmpleados) || 1);
+    return Math.min(solicitados, espacioDisponible, maxPorDinero);
+}
 
 function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 
@@ -1522,10 +1545,10 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
         return;
     }
 
-    const cantidadDeEsteTipo = negocio.empleados[indiceEmpleado];
+    const contratadosActual = negocio.empleados[indiceEmpleado];
     const limitePorTipo = obtenerLimiteEmpleados(negocio);
 
-    if (cantidadDeEsteTipo >= limitePorTipo) {
+    if (contratadosActual >= limitePorTipo) {
         alert(
             "Alcanzaste el límite máximo para " +
             empleado.nombre +
@@ -1535,28 +1558,30 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
         return;
     }
 
-    if (dinero < empleado.precio) {
+    const cantidadReal = calcularCantidadEmpleadosAContratar(negocio, indiceEmpleado);
+
+    if (cantidadReal <= 0) {
         alert("No tenés suficiente dinero.");
         return;
     }
 
-    dinero -= empleado.precio;
+    const costoTotal = cantidadReal * empleado.precio;
 
-    negocio.empleados[indiceEmpleado]++;
+    dinero -= costoTotal;
+    negocio.empleados[indiceEmpleado] += cantidadReal;
 
-    ganarExperiencia(experienciaPorCompra(empleado.precio, 0.4));
+    ganarExperiencia(experienciaPorCompra(costoTotal, 0.4));
 
     calcularIngresos();
 
     actualizarPersonal();
     actualizarNegocios();
     actualizarEstadisticas();
+    actualizarProgresion();
 
     guardarPartida();
 
 }
-
-
 // ========================================
 // 25. CONTRATAR O ASCENDER GERENTES
 // ========================================
@@ -1909,7 +1934,7 @@ function realizarRenacimiento() {
 
 }
 // ========================================
-// 29. MOSTRAR PERSONAL (PESTAÑAS POR EMPRESA)
+// 29. MOSTRAR PERSONAL (PESTAÑAS + COMPRA MÚLTIPLE)
 // ========================================
 
 let empresaPersonalSeleccionada = 0;
@@ -1920,7 +1945,6 @@ function actualizarPersonal() {
 
     if (!lista) return;
 
-    // Si la empresa seleccionada no está comprada, elegir la primera comprada disponible
     if (!negocios[empresaPersonalSeleccionada] || negocios[empresaPersonalSeleccionada].cantidad === 0) {
         const primeraComprada = negocios.findIndex(n => n.cantidad > 0);
         if (primeraComprada !== -1) {
@@ -1930,7 +1954,6 @@ function actualizarPersonal() {
 
     lista.innerHTML = "";
 
-    // Contenedor general en columna única para las pestañas + panel
     lista.style.display = "flex";
     lista.style.flexDirection = "column";
     lista.style.gap = "20px";
@@ -1997,7 +2020,27 @@ function actualizarPersonal() {
 
         <hr>
 
-        <h4>👷 Plantilla de empleados (capacidad independiente por puesto)</h4>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+            <h4 style="margin:0;">👷 Plantilla de empleados</h4>
+
+            <div class="selector-compras-personal" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px; background:#172033; border:1px solid #b88a35; border-radius:10px; color:#f5c76b;">
+                <span style="font-size:12px; font-weight:bold; letter-spacing:0.4px;">EMPLEADOS POR COMPRA:</span>
+                ${["1", "10", "100", "max"].map(val => {
+                    const activo = String(cantidadContratacionEmpleados) === val;
+                    const etiqueta = val === "max" ? "MÁXIMO" : "x" + val;
+                    return `
+                        <button
+                            type="button"
+                            class="boton-cantidad-personal"
+                            data-cantidad="${val}"
+                            style="padding:7px 13px; border:1px solid #b88a35; border-radius:7px; cursor:pointer; font-weight:bold; font-size:12px; background:${activo ? "#b88a35" : "#263449"}; color:${activo ? "#111827" : "#ffffff"};"
+                        >
+                            ${etiqueta}
+                        </button>
+                    `;
+                }).join("")}
+            </div>
+        </div>
 
         <div class="empleados">
 
@@ -2005,6 +2048,16 @@ function actualizarPersonal() {
 
                 const contratadosTipo = negocio.empleados[i];
                 const lleno = contratadosTipo >= limitePorTipo;
+                const espacioRestante = Math.max(0, limitePorTipo - contratadosTipo);
+
+                const cantidadVisual = lleno
+                    ? 0
+                    : cantidadContratacionEmpleados === "max"
+                    ? Math.max(1, calcularCantidadEmpleadosAContratar(negocio, i))
+                    : Math.min(Number(cantidadContratacionEmpleados), espacioRestante);
+
+                const costoLote = cantidadVisual * empleado.precio;
+                const puedePagar = !lleno && dinero >= costoLote && cantidadVisual > 0;
 
                 return `
                     <div class="empleado">
@@ -2024,16 +2077,22 @@ function actualizarPersonal() {
                         </p>
 
                         <p>
-                            Contratación:
-                            <strong>${formatoDinero(empleado.precio)}</strong>
+                            Costo (${lleno ? "0" : "x" + cantidadVisual}):
+                            <strong>${lleno ? "-" : formatoDinero(costoLote)}</strong>
                         </p>
 
                         <button
                             class="contratar"
                             data-empleado="${i}"
-                            ${lleno ? "disabled" : ""}
+                            ${lleno || !puedePagar ? "disabled" : ""}
                         >
-                            ${lleno ? "LÍMITE ALCANZADO" : "CONTRATAR"}
+                            ${
+                                lleno
+                                ? "LÍMITE ALCANZADO"
+                                : !puedePagar
+                                ? "SIN FONDOS"
+                                : `CONTRATAR x${cantidadVisual}`
+                            }
                         </button>
 
                     </div>
@@ -2062,58 +2121,66 @@ function actualizarPersonal() {
 
         <div class="gerentes">
 
-                ${tiposGerentes.map((gerente, i) => {
+            ${tiposGerentes.map((gerente, i) => {
 
-                    const contratado = negocio.gerente === i;
-                    const categoriaSuperada = negocio.gerente > i;
-                    const puedeAscender = negocio.gerente >= 0 && i > negocio.gerente;
+                const contratado = negocio.gerente === i;
+                const categoriaSuperada = negocio.gerente > i;
+                const puedeAscender = negocio.gerente >= 0 && i > negocio.gerente;
 
-                    return `
+                return `
 
-                        <div class="gerente">
+                    <div class="gerente">
 
-                            <h4>${gerente.nombre}</h4>
+                        <h4>${gerente.nombre}</h4>
 
-                            <p>
-                                Bonificación:
-                                <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
-                            </p>
+                        <p>
+                            Bonificación:
+                            <strong style="color:#4ade80;">+${Math.round(gerente.bonificacion * 100)}%</strong>
+                        </p>
 
-                            <p>
-                                Sueldo:
-                                ${formatoDineroDetallado(gerente.sueldo)}/s
-                            </p>
+                        <p>
+                            Sueldo:
+                            ${formatoDineroDetallado(gerente.sueldo)}/s
+                        </p>
 
-                            <p>
-                                Contratación:
-                                <strong>${formatoDinero(gerente.precio)}</strong>
-                            </p>
+                        <p>
+                            Contratación:
+                            <strong>${formatoDinero(gerente.precio)}</strong>
+                        </p>
 
-                            <button
-                                class="contratar-gerente"
-                                data-gerente="${i}"
-                                ${negocio.gerente >= i ? "disabled" : ""}
-                            >
-                                ${
-                                    contratado
-                                    ? "GERENTE ACTUAL"
-                                    : categoriaSuperada
-                                    ? "CATEGORÍA SUPERADA"
-                                    : puedeAscender
-                                    ? "ASCENDER GERENTE"
-                                    : "CONTRATAR GERENTE"
-                                }
-                            </button>
+                        <button
+                            class="contratar-gerente"
+                            data-gerente="${i}"
+                            ${negocio.gerente >= i ? "disabled" : ""}
+                        >
+                            ${
+                                contratado
+                                ? "GERENTE ACTUAL"
+                                : categoriaSuperada
+                                ? "CATEGORÍA SUPERADA"
+                                : puedeAscender
+                                ? "ASCENDER GERENTE"
+                                : "CONTRATAR GERENTE"
+                            }
+                        </button>
 
-                        </div>
+                    </div>
 
-                    `;
+                `;
 
-                }).join("")}
+            }).join("")}
 
-            </div>
+        </div>
 
     `;
+
+    panel.querySelectorAll(".boton-cantidad-personal").forEach(boton => {
+        boton.addEventListener("click", () => {
+            const val = boton.dataset.cantidad;
+            cantidadContratacionEmpleados = val === "max" ? "max" : Number(val);
+            actualizarPersonal();
+        });
+    });
 
     panel.querySelectorAll(".contratar").forEach(boton => {
         boton.addEventListener("click", () => {
@@ -2136,7 +2203,6 @@ function actualizarPersonal() {
     lista.appendChild(panel);
 
 }
-
 // ========================================
 // 30. COMPRAR MEJORAS GENERALES
 // ========================================

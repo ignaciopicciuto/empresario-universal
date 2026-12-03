@@ -420,43 +420,118 @@ const logrosEmpresariales = [
 
 
 // ========================================
-// 8. MEJORAS GENERALES
+// 8. MEJORAS GENERALES (ÁRBOL EMPRESARIAL)
 // ========================================
 
 const mejorasGenerales = [
-
     {
-        nombre: "📢 Publicidad",
-        descripcion: "Aumenta todos los ingresos un 10%.",
+        nombre: "📢 Campaña de publicidad local",
+        categoria: "Marketing",
+        descripcion: "Volantes y anuncios en redes sociales. Aumenta todos los ingresos un +10%.",
         precio: 1000,
+        nivelNecesario: 1,
         multiplicador: 1.10,
         comprada: false
     },
-
     {
         nombre: "📋 Administración eficiente",
-        descripcion: "Aumenta todos los ingresos un 25%.",
+        categoria: "Operaciones",
+        descripcion: "Optimiza los procesos internos de tus sucursales. Aumenta todos los ingresos un +25%.",
         precio: 10000,
+        nivelNecesario: 3,
         multiplicador: 1.25,
         comprada: false
     },
-
     {
-        nombre: "⚙️ Automatización",
-        descripcion: "Aumenta todos los ingresos un 50%.",
-        precio: 100000,
+        nombre: "💳 Sistema de cobro digital",
+        categoria: "Tecnología",
+        descripcion: "Agiliza las ventas con pagos electrónicos. Aumenta todos los ingresos un +35%.",
+        precio: 45000,
+        nivelNecesario: 5,
+        multiplicador: 1.35,
+        comprada: false
+    },
+    {
+        nombre: "⚙️ Automatización industrial",
+        categoria: "Operaciones",
+        descripcion: "Reduce tiempos muertos en la producción. Aumenta todos los ingresos un +50%.",
+        precio: 150000,
+        nivelNecesario: 8,
         multiplicador: 1.50,
         comprada: false
     },
-
+    {
+        nombre: "📺 Publicidad televisiva nacional",
+        categoria: "Marketing",
+        descripcion: "Lleva tu marca a millones de hogares. Aumenta todos los ingresos un +75%.",
+        precio: 750000,
+        nivelNecesario: 11,
+        multiplicador: 1.75,
+        comprada: false
+    },
     {
         nombre: "🌎 Expansión empresarial",
-        descripcion: "Duplica todos los ingresos.",
-        precio: 1000000,
-        multiplicador: 2,
+        categoria: "Expansión",
+        descripcion: "Abre nuevas rutas comerciales en todo el país. Duplica todos los ingresos (x2).",
+        precio: 3000000,
+        nivelNecesario: 14,
+        multiplicador: 2.00,
+        comprada: false
+    },
+    {
+        nombre: "🤖 Inteligencia artificial aplicada",
+        categoria: "Tecnología",
+        descripcion: "Algoritmos predictivos maximizan tus ventas. Duplica todos los ingresos (x2).",
+        precio: 15000000,
+        nivelNecesario: 18,
+        multiplicador: 2.00,
+        comprada: false
+    },
+    {
+        nombre: "🚚 Cadena de suministro global",
+        categoria: "Operaciones",
+        descripcion: "Logística internacional de alta velocidad. Aumenta todos los ingresos x2.5.",
+        precio: 80000000,
+        nivelNecesario: 23,
+        multiplicador: 2.50,
+        comprada: false
+    },
+    {
+        nombre: "🛰️ Telecomunicaciones satelitales",
+        categoria: "Tecnología",
+        descripcion: "Conectividad instantánea entre todas tus sedes. Aumenta todos los ingresos x2.5.",
+        precio: 500000000,
+        nivelNecesario: 28,
+        multiplicador: 2.50,
+        comprada: false
+    },
+    {
+        nombre: "🏛️ Holding financiero propio",
+        categoria: "Expansión",
+        descripcion: "Centraliza el capital de tus corporaciones. Triplica todos los ingresos (x3).",
+        precio: 3500000000,
+        nivelNecesario: 34,
+        multiplicador: 3.00,
+        comprada: false
+    },
+    {
+        nombre: "⚛️ Energía limpia de fusión",
+        categoria: "Tecnología",
+        descripcion: "Energía ilimitada para todas tus industrias. Triplica todos los ingresos (x3).",
+        precio: 25000000000,
+        nivelNecesario: 40,
+        multiplicador: 3.00,
+        comprada: false
+    },
+    {
+        nombre: "👑 Monopolio económico mundial",
+        categoria: "Expansión",
+        descripcion: "Control absoluto del mercado internacional. Multiplica todos los ingresos x5.",
+        precio: 200000000000,
+        nivelNecesario: 46,
+        multiplicador: 5.00,
         comprada: false
     }
-
 ];
 
 
@@ -2107,8 +2182,53 @@ function comprarMejoraGeneral(indice) {
 
 
 // ========================================
-// 31. MOSTRAR MEJORAS GENERALES
+// 30. COMPRAR MEJORAS GENERALES
 // ========================================
+
+function comprarMejoraGeneral(indice) {
+
+    const mejora = mejorasGenerales[indice];
+
+    if (!mejora || mejora.comprada) return;
+
+    if (nivel < mejora.nivelNecesario) {
+        alert("Necesitás alcanzar el nivel " + mejora.nivelNecesario + " para desbloquear esta mejora.");
+        return;
+    }
+
+    if (dinero < mejora.precio) {
+        alert("No tenés suficiente dinero.");
+        return;
+    }
+
+    dinero -= mejora.precio;
+
+    mejora.comprada = true;
+
+    ganarExperiencia(
+        experienciaPorCompra(mejora.precio, 0.5)
+    );
+
+    calcularMultiplicadorGeneral();
+
+    calcularIngresos();
+
+    actualizarNegocios();
+    actualizarEstadisticas();
+    actualizarMejorasGenerales();
+    actualizarRenacimiento();
+    actualizarProgresion();
+
+    guardarPartida();
+
+}
+
+
+// ========================================
+// 31. MOSTRAR MEJORAS GENERALES (DISEÑO PREMIUM)
+// ========================================
+
+let filtroMejorasActual = "todas";
 
 function actualizarMejorasGenerales() {
 
@@ -2116,134 +2236,170 @@ function actualizarMejorasGenerales() {
 
     if (!lista) return;
 
-    lista.innerHTML = "";
+    const compradasCount = mejorasGenerales.filter(m => m.comprada).length;
+    const disponiblesCount = mejorasGenerales.filter(m => !m.comprada && nivel >= m.nivelNecesario && dinero >= m.precio).length;
 
-    mejorasGenerales.forEach((mejora, indice) => {
+    // Multiplicador solo de las mejoras generales compradas
+    const multSoloMejoras = mejorasGenerales.reduce(
+        (acc, m) => (m.comprada ? acc * m.multiplicador : acc),
+        1
+    );
+
+    lista.style.cssText = "display:flex; flex-direction:column; gap:22px; width:100%;";
+
+    lista.innerHTML = `
+        <div style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%); border:1px solid #d6a84f; border-radius:14px; padding:22px; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:16px;">
+                <div>
+                    <span style="font-size:11px; letter-spacing:1px; color:#f5c76b; font-weight:bold;">I+D Y EXPANSIÓN CORPORATIVA</span>
+                    <h2 style="color:#ffffff; font-size:22px; margin-top:4px;">⬆️ ${compradasCount} / ${mejorasGenerales.length} Mejoras Adquiridas</h2>
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <div style="background:#111827; border:1px solid #374151; padding:10px 16px; border-radius:10px; text-align:center;">
+                        <span style="display:block; font-size:11px; color:#9ca3af;">BONUS MEJORAS</span>
+                        <strong style="font-size:19px; color:#4ade80;">x${multSoloMejoras.toFixed(2)}</strong>
+                    </div>
+                    <div style="background:#111827; border:1px solid #d6a84f; padding:10px 16px; border-radius:10px; text-align:center;">
+                        <span style="display:block; font-size:11px; color:#9ca3af;">MULTIPLICADOR TOTAL</span>
+                        <strong style="font-size:19px; color:#f5c76b;">x${multiplicadorGeneral.toFixed(2)}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="filtro-mejora" data-filtro="todas" style="padding:8px 14px; border-radius:8px; border:1px solid #d6a84f; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroMejorasActual === "todas" ? "#d6a84f" : "#1f2937"}; color:${filtroMejorasActual === "todas" ? "#111827" : "#e5e7eb"};">
+                    📋 Todas (${mejorasGenerales.length})
+                </button>
+                <button type="button" class="filtro-mejora" data-filtro="disponibles" style="padding:8px 14px; border-radius:8px; border:1px solid #4ade80; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroMejorasActual === "disponibles" ? "#4ade80" : "#1f2937"}; color:${filtroMejorasActual === "disponibles" ? "#111827" : "#4ade80"};">
+                    ⚡ Listas para comprar (${disponiblesCount})
+                </button>
+                <button type="button" class="filtro-mejora" data-filtro="pendientes" style="padding:8px 14px; border-radius:8px; border:1px solid #374151; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroMejorasActual === "pendientes" ? "#374151" : "#1f2937"}; color:#e5e7eb;">
+                    🔒 Sin comprar
+                </button>
+                <button type="button" class="filtro-mejora" data-filtro="compradas" style="padding:8px 14px; border-radius:8px; border:1px solid #66512e; cursor:pointer; font-weight:bold; font-size:12px; background:${filtroMejorasActual === "compradas" ? "#66512e" : "#1f2937"}; color:#f5c76b;">
+                    ✅ Adquiridas (${compradasCount})
+                </button>
+            </div>
+        </div>
+
+        <div id="grid-mejoras" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px;"></div>
+    `;
+
+    lista.querySelectorAll(".filtro-mejora").forEach(btn => {
+        btn.addEventListener("click", () => {
+            filtroMejorasActual = btn.dataset.filtro;
+            actualizarMejorasGenerales();
+        });
+    });
+
+    const grid = document.getElementById("grid-mejoras");
+
+    const mejorasFiltradas = mejorasGenerales
+        .map((mejora, indice) => ({ mejora, indice }))
+        .filter(({ mejora }) => {
+            if (filtroMejorasActual === "disponibles") {
+                return !mejora.comprada && nivel >= mejora.nivelNecesario && dinero >= mejora.precio;
+            }
+            if (filtroMejorasActual === "pendientes") return !mejora.comprada;
+            if (filtroMejorasActual === "compradas") return mejora.comprada;
+            return true;
+        });
+
+    if (mejorasFiltradas.length === 0) {
+        grid.innerHTML = `
+            <div style="grid-column:1/-1; background:#1f2937; border:1px dashed #4b5563; border-radius:12px; padding:30px; text-align:center; color:#9ca3af;">
+                No hay mejoras en esta categoría en este momento.
+            </div>
+        `;
+        return;
+    }
+
+    mejorasFiltradas.forEach(({ mejora, indice }) => {
+
+        const desbloqueadaNivel = nivel >= mejora.nivelNecesario;
+        const puedeComprar = !mejora.comprada && desbloqueadaNivel && dinero >= mejora.precio;
+
+        const bordeColor = mejora.comprada
+            ? "#66512e"
+            : puedeComprar
+            ? "#4ade80"
+            : "#374151";
+
+        const sombra = puedeComprar
+            ? "0 0 20px rgba(74, 222, 128, 0.18)"
+            : "0 4px 14px rgba(0,0,0,0.2)";
+
+        const porcentajeExtra = Math.round((mejora.multiplicador - 1) * 100);
 
         const tarjeta = document.createElement("div");
-
-        tarjeta.className = "tarjeta-mejora";
-
-        tarjeta.innerHTML = `
-
-            <h3>${mejora.nombre}</h3>
-
-            <p>${mejora.descripcion}</p>
-
-            <p>Precio: ${formatoDinero(mejora.precio)}</p>
-
-            <p>Multiplicador: x${mejora.multiplicador}</p>
-
-            <button ${mejora.comprada ? "disabled" : ""}>
-                ${
-                    mejora.comprada
-                    ? "MEJORA COMPRADA"
-                    : "COMPRAR MEJORA"
-                }
-            </button>
-
+        tarjeta.style.cssText = `
+            background:#1f2937;
+            border:1px solid ${bordeColor};
+            border-radius:13px;
+            padding:20px;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            gap:14px;
+            box-shadow:${sombra};
+            opacity:${mejora.comprada ? "0.78" : "1"};
         `;
 
-        tarjeta.querySelector("button").addEventListener(
-            "click",
-            () => comprarMejoraGeneral(indice)
-        );
+        tarjeta.innerHTML = `
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                    <span style="font-size:11px; font-weight:bold; padding:3px 9px; border-radius:6px; background:#111827; color:#f5c76b; border:1px solid #374151;">
+                        ${mejora.categoria.toUpperCase()}
+                    </span>
+                    <span style="font-size:12px; font-weight:bold; color:${desbloqueadaNivel ? "#4ade80" : "#f87171"};">
+                        ${desbloqueadaNivel ? `⭐ Nivel ${mejora.nivelNecesario}` : `🔒 Requiere Nivel ${mejora.nivelNecesario}`}
+                    </span>
+                </div>
 
-        lista.appendChild(tarjeta);
+                <h3 style="color:#f5c76b; font-size:18px; margin:0 0 8px 0;">${mejora.nombre}</h3>
+                <p style="color:#d1d5db; font-size:13px; line-height:1.5; margin:0;">${mejora.descripcion}</p>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#111827; border:1px solid #374151; border-radius:9px; padding:10px 12px;">
+                    <div>
+                        <span style="display:block; font-size:11px; color:#9ca3af;">COSTO</span>
+                        <strong style="font-size:14px; color:#ffffff;">${formatoDinero(mejora.precio)}</strong>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="display:block; font-size:11px; color:#9ca3af;">EFECTO GLOBAL</span>
+                        <strong style="font-size:14px; color:#4ade80;">x${mejora.multiplicador} (+${porcentajeExtra}%)</strong>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    ${mejora.comprada || !puedeComprar ? "disabled" : ""}
+                    style="width:100%; padding:12px; border:none; border-radius:8px; font-weight:bold; font-size:13px; cursor:${puedeComprar ? "pointer" : "not-allowed"}; background:${mejora.comprada ? "#263449" : puedeComprar ? "#d6a84f" : "#374151"}; color:${mejora.comprada ? "#9ca3af" : puedeComprar ? "#111827" : "#9ca3af"};"
+                >
+                    ${
+                        mejora.comprada
+                        ? "✔ MEJORA ADQUIRIDA"
+                        : !desbloqueadaNivel
+                        ? `🔒 BLOQUEADA (NIVEL ${mejora.nivelNecesario})`
+                        : dinero < mejora.precio
+                        ? `FALTAN ${formatoDinero(mejora.precio - dinero)}`
+                        : "⬆️ COMPRAR MEJORA"
+                    }
+                </button>
+            </div>
+        `;
+
+        const btn = tarjeta.querySelector("button");
+        if (btn && puedeComprar) {
+            btn.addEventListener("click", () => comprarMejoraGeneral(indice));
+        }
+
+        grid.appendChild(tarjeta);
 
     });
 
 }
-
-
-// ========================================
-// 32. SISTEMA DE INVERSIONES
-// ========================================
-
-let inversiones = [
-
-    {
-        nombre: "🏦 Plazo fijo",
-        descripcion: "Inversión conservadora.",
-        precioBase: 10000,
-        precio: 10000,
-        porcentaje: 0.02,
-        intervalo: 60,
-        nivel: 1,
-        volatilidad: 0.003,
-        cantidad: 0,
-        costoPromedio: 0,
-        tiempo: 0,
-        historial: [10000],
-        variacion: 0
-    },
-
-    {
-        nombre: "📈 Acciones",
-        descripcion: "Participaciones en empresas.",
-        precioBase: 50000,
-        precio: 50000,
-        porcentaje: 0.05,
-        intervalo: 90,
-        nivel: 5,
-        volatilidad: 0.025,
-        cantidad: 0,
-        costoPromedio: 0,
-        tiempo: 0,
-        historial: [50000],
-        variacion: 0
-    },
-
-    {
-        nombre: "🏢 Bienes raíces",
-        descripcion: "Propiedades e inversiones inmobiliarias.",
-        precioBase: 250000,
-        precio: 250000,
-        porcentaje: 0.03,
-        intervalo: 45,
-        nivel: 10,
-        volatilidad: 0.008,
-        cantidad: 0,
-        costoPromedio: 0,
-        tiempo: 0,
-        historial: [250000],
-        variacion: 0
-    },
-
-    {
-        nombre: "🪙 Fondo de inversión",
-        descripcion: "Cartera diversificada de activos.",
-        precioBase: 1000000,
-        precio: 1000000,
-        porcentaje: 0.08,
-        intervalo: 120,
-        nivel: 15,
-        volatilidad: 0.015,
-        cantidad: 0,
-        costoPromedio: 0,
-        tiempo: 0,
-        historial: [1000000],
-        variacion: 0
-    },
-
-    {
-        nombre: "🌎 Fondo internacional",
-        descripcion: "Inversiones en mercados internacionales.",
-        precioBase: 10000000,
-        precio: 10000000,
-        porcentaje: 0.12,
-        intervalo: 180,
-        nivel: 20,
-        volatilidad: 0.035,
-        cantidad: 0,
-        costoPromedio: 0,
-        tiempo: 0,
-        historial: [10000000],
-        variacion: 0
-    }
-
-];
-
 
 // ========================================
 // 33. ESTADÍSTICAS DEL MERCADO
@@ -3088,6 +3244,11 @@ setInterval(() => {
     actualizarRenacimiento();
 
     actualizarProgresion();
+
+    const secMejoras = document.getElementById("seccion-mejoras");
+    if (secMejoras && !secMejoras.hidden) {
+        actualizarMejorasGenerales();
+    }
 
 }, 1000);
 

@@ -876,7 +876,7 @@ function calcularIngresos() {
 
         ingreso *= (1 + bonificacionEmpleados);
 
-      let bonificacionGerentes = 0;
+        let bonificacionGerentes = 0;
 
         if (Array.isArray(negocio.gerentes)) {
             negocio.gerentes.forEach((activo, indice) => {
@@ -885,16 +885,24 @@ function calcularIngresos() {
                     gastosOperativosPorSegundo += tiposGerentes[indice].sueldo * multiplicadorSueldos;
                 }
             });
+        } else if (negocio.gerente >= 0) {
+            const gerente = tiposGerentes[negocio.gerente];
+            if (gerente) {
+                bonificacionGerentes += gerente.bonificacion;
+                gastosOperativosPorSegundo += gerente.sueldo * multiplicadorSueldos;
+            }
         }
 
         ingreso *= (1 + bonificacionGerentes);
+
+        ingresosBrutosPorSegundo += ingreso;
 
     });
 
     ingresosPorSegundo =
         ingresosBrutosPorSegundo - gastosOperativosPorSegundo;
 
-    if (ingresosPorSegundo < 0) {
+    if (!Number.isFinite(ingresosPorSegundo) || ingresosPorSegundo < 0) {
         ingresosPorSegundo = 0;
     }
 
@@ -902,8 +910,6 @@ function calcularIngresos() {
     actualizarBotonTrabajar();
 
 }
-
-
 // ========================================
 // 15. ACTUALIZAR DINERO EN PANTALLA
 // ========================================

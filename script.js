@@ -2849,6 +2849,142 @@ setInterval(() => {
     actualizarCotizaciones();
 
 }, 10000);
+// ========================================
+// 56. MENÚ DE INICIO
+// ========================================
+
+function iniciarMenuInicio() {
+
+    const pantallaInicio = document.getElementById("pantalla-inicio");
+    const btnContinuar = document.getElementById("btn-continuar");
+    const btnNuevaPartida = document.getElementById("btn-nueva-partida");
+    const btnComoJugar = document.getElementById("btn-como-jugar");
+    const modalInstrucciones = document.getElementById("modal-instrucciones");
+    const btnCerrarInstrucciones = document.getElementById("btn-cerrar-instrucciones");
+    const btnVolverInicio = document.getElementById("btn-volver-inicio");
+    const resumenGuardado = document.getElementById("resumen-partida-guardada");
+    const infoGuardado = document.getElementById("info-partida-guardada");
+
+    if (!pantallaInicio) return;
+
+    function actualizarVistaMenuInicio() {
+        const hayGuardado = Boolean(localStorage.getItem("imperioEconomico"));
+
+        if (hayGuardado) {
+            if (btnContinuar) btnContinuar.hidden = false;
+            if (resumenGuardado) resumenGuardado.hidden = false;
+            if (infoGuardado) {
+                infoGuardado.textContent =
+                    "Nivel " + nivel + " • Capital: " + formatoDinero(dinero);
+            }
+        } else {
+            if (btnContinuar) btnContinuar.hidden = true;
+            if (resumenGuardado) resumenGuardado.hidden = true;
+        }
+    }
+
+    actualizarVistaMenuInicio();
+
+    if (btnContinuar) {
+        btnContinuar.addEventListener("click", () => {
+            pantallaInicio.hidden = true;
+            dibujarGraficoMercado();
+        });
+    }
+
+    if (btnNuevaPartida) {
+        btnNuevaPartida.addEventListener("click", () => {
+            const hayGuardado = Boolean(localStorage.getItem("imperioEconomico"));
+
+            if (hayGuardado) {
+                const confirmar = confirm(
+                    "¿Estás seguro de empezar una nueva partida?\n\n" +
+                    "Se borrará todo tu progreso actual (dinero, empresas, niveles y renacimientos)."
+                );
+                if (!confirmar) return;
+            }
+
+            localStorage.removeItem("imperioEconomico");
+            localStorage.removeItem("imperioInversiones");
+
+            // Reiniciar variables al estado inicial
+            dinero = 100;
+            dineroAcumulado = 100;
+            nivel = 1;
+            experiencia = 0;
+            experienciaNecesaria = 100;
+            renacimientos = 0;
+            multiplicadorRenacimiento = 1;
+            etapaActual = 1;
+            gananciasInversiones = 0;
+            gananciasRealizadas = 0;
+            operacionesMercado = 0;
+
+            negocios.forEach(negocio => {
+                negocio.precio = negocio.precioInicial;
+                negocio.cantidad = 0;
+                negocio.multiplicador = 1;
+                negocio.mejoraComprada = false;
+                negocio.empleados = [0, 0, 0, 0];
+                negocio.gerente = -1;
+            });
+
+            mejorasGenerales.forEach(mejora => {
+                mejora.comprada = false;
+            });
+
+            inversiones.forEach(inv => {
+                inv.precio = inv.precioBase;
+                inv.cantidad = 0;
+                inv.costoPromedio = 0;
+                inv.tiempo = 0;
+                inv.historial = [inv.precioBase];
+                inv.variacion = 0;
+            });
+
+            calcularMultiplicadorGeneral();
+            calcularIngresos();
+            actualizarNegocios();
+            actualizarPersonal();
+            actualizarNivel();
+            actualizarEstadisticas();
+            actualizarFinanzas();
+            actualizarMejorasGenerales();
+            actualizarRenacimiento();
+            actualizarProgresion();
+            actualizarTodoMercado();
+
+            guardarPartida();
+            guardarInversiones();
+
+            pantallaInicio.hidden = true;
+        });
+    }
+
+    if (btnComoJugar && modalInstrucciones) {
+        btnComoJugar.addEventListener("click", () => {
+            modalInstrucciones.hidden = false;
+        });
+    }
+
+    if (btnCerrarInstrucciones && modalInstrucciones) {
+        btnCerrarInstrucciones.addEventListener("click", () => {
+            modalInstrucciones.hidden = true;
+        });
+    }
+
+    if (btnVolverInicio) {
+        btnVolverInicio.addEventListener("click", () => {
+            guardarPartida();
+            guardarInversiones();
+            actualizarVistaMenuInicio();
+            pantallaInicio.hidden = false;
+        });
+    }
+
+}
+
+iniciarMenuInicio();
 
 
 // ========================================

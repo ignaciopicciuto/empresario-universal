@@ -10,11 +10,67 @@
 
     <title>Imperio Económico - Tycoon</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
 
+    <!-- ==================================================
+         MENÚ DE INICIO
+    ================================================== -->
+    <div id="pantalla-inicio" class="pantalla-inicio">
+
+        <div class="inicio-tarjeta">
+            <span class="inicio-etiqueta">SIMULADOR EMPRESARIAL</span>
+            <h1 class="inicio-titulo">🏢 IMPERIO ECONÓMICO</h1>
+            <p class="inicio-subtitulo">
+                Construí empresas desde cero, contratá personal,
+                invertí en la bolsa y dominá el mercado global.
+            </p>
+
+            <div id="resumen-partida-guardada" class="inicio-guardado" hidden>
+                <span>💾 Partida guardada detectada</span>
+                <strong id="info-partida-guardada">Nivel 1 • $100</strong>
+            </div>
+
+            <div class="inicio-botones">
+                <button id="btn-continuar" class="btn-inicio-principal" type="button" hidden>
+                    ▶️ CONTINUAR PARTIDA
+                </button>
+
+                <button id="btn-nueva-partida" class="btn-inicio-secundario" type="button">
+                    🆕 NUEVA PARTIDA
+                </button>
+
+                <button id="btn-como-jugar" class="btn-inicio-terciario" type="button">
+                    📖 CÓMO JUGAR
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal Cómo Jugar -->
+        <div id="modal-instrucciones" class="modal-inicio" hidden>
+            <div class="modal-inicio-contenido">
+                <h2>📖 Guía rápida del empresario</h2>
+                <ul>
+                    <li><strong>💵 Trabajo manual:</strong> Hacé clic en "Trabajar" para conseguir tu primer capital.</li>
+                    <li><strong>🏢 Empresas:</strong> Comprá negocios para generar ingresos automáticos cada segundo.</li>
+                    <li><strong>👷 Personal:</strong> Contratá empleados y gerentes en cada empresa para multiplicar sus ganancias.</li>
+                    <li><strong>🏦 Bolsa de valores:</strong> Comprá activos cuando bajen y vendelos cuando suban para ganar extra.</li>
+                    <li><strong>🔄 Renacimiento:</strong> Reiniciá tu imperio al juntar el capital requerido para ganar +25% permanente.</li>
+                </ul>
+                <button id="btn-cerrar-instrucciones" class="btn-inicio-principal" type="button">
+                    ENTENDIDO
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         BARRA SUPERIOR
+    ================================================== -->
     <header class="barra-superior">
 
         <div class="logo">
@@ -42,6 +98,10 @@
                 <span>📚 EXPERIENCIA</span>
                 <strong id="experiencia">0 / 100</strong>
             </div>
+
+            <button id="btn-volver-inicio" class="boton-volver-inicio" type="button">
+                🏠 Menú
+            </button>
 
         </div>
 
@@ -477,7 +537,7 @@
     </div>
 
 
-   <script src="script.js?v=2"></script>
+    <script src="script.js?v=3"></script>
 
 </body>
 </html>

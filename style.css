@@ -636,3 +636,546 @@ body {
     }
 
 }
+/* ==================================================
+   VISIBILIDAD DE SECCIONES
+================================================== */
+
+.panel-seccion[hidden] {
+    display: none !important;
+}
+
+.panel-seccion {
+    animation: aparecer 0.3s ease;
+}
+
+
+/* ==================================================
+   LISTAS DE PERSONAL Y MEJORAS
+================================================== */
+
+#lista-personal,
+#lista-mejoras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+#lista-personal > div,
+#lista-mejoras > div {
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 22px;
+    transition: 0.2s;
+    min-width: 0;
+}
+
+#lista-personal > div:hover,
+#lista-mejoras > div:hover {
+    border-color: #d6a84f;
+    transform: translateY(-3px);
+}
+
+#lista-personal h3,
+#lista-mejoras h3 {
+    color: #f5c76b;
+    margin-bottom: 15px;
+    font-size: 19px;
+}
+
+#lista-personal h4,
+#lista-mejoras h4 {
+    color: #e5e7eb;
+    margin: 12px 0;
+}
+
+#lista-personal p,
+#lista-mejoras p {
+    color: #9ca3af;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 7px 0;
+}
+
+#lista-personal hr,
+#lista-mejoras hr {
+    border: none;
+    border-top: 1px solid #374151;
+    margin: 18px 0;
+}
+
+
+/* ==================================================
+   EMPLEADOS
+================================================== */
+
+.empleados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.empleado {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 9px;
+    padding: 15px;
+    transition: 0.2s;
+}
+
+.empleado:hover {
+    border-color: #d6a84f;
+}
+
+.empleado h4 {
+    color: #f5c76b !important;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.empleado p {
+    font-size: 12px !important;
+}
+
+.empleado button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #d6a84f;
+    color: #111827;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.empleado button:hover {
+    background: #f5c76b;
+    transform: translateY(-2px);
+}
+
+.empleado button:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==================================================
+   GERENTES
+================================================== */
+
+.gerentes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.gerente {
+    background: #111827;
+    border: 1px solid #66512e;
+    border-radius: 9px;
+    padding: 15px;
+    transition: 0.2s;
+}
+
+.gerente:hover {
+    border-color: #f5c76b;
+}
+
+.gerente h4 {
+    color: #f5c76b !important;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.gerente p {
+    font-size: 12px !important;
+}
+
+.gerente button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #b88936;
+    color: #111827;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.gerente button:hover {
+    background: #f5c76b;
+    transform: translateY(-2px);
+}
+
+.gerente button:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==================================================
+   MEJORAS GENERALES
+================================================== */
+
+#lista-mejoras > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#lista-mejoras button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 18px;
+    background: #d6a84f;
+    color: #111827;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#lista-mejoras button:hover {
+    background: #f5c76b;
+    transform: translateY(-2px);
+}
+
+#lista-mejoras button:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==================================================
+   CAPACIDAD DE EMPLEADOS
+================================================== */
+
+#lista-personal > div > p {
+    line-height: 1.7;
+}
+
+#lista-personal > div > p:first-of-type {
+    color: #f5c76b;
+}
+
+#lista-personal > div > p:nth-of-type(2) {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 7px;
+    padding: 10px;
+    color: #f5c76b;
+    font-weight: bold;
+}
+
+
+/* ==================================================
+   PROGRESIÓN EMPRESARIAL
+================================================== */
+
+#contenido-progresion {
+    display: grid;
+    grid-template-columns: minmax(0, 850px);
+    justify-content: center;
+}
+
+.tarjeta-progresion {
+    background: #1f2937;
+    border: 1px solid #66512e;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.tarjeta-progresion h2 {
+    color: #f5c76b;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.tarjeta-progresion h3 {
+    color: #f5c76b;
+    margin: 18px 0 12px;
+}
+
+.tarjeta-progresion p {
+    color: #d1d5db;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 10px 0;
+}
+
+.tarjeta-progresion hr {
+    border: none;
+    border-top: 1px solid #374151;
+    margin: 22px 0;
+}
+
+#boton-reclamar-etapa {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 8px;
+    background: #d6a84f;
+    color: #111827;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#boton-reclamar-etapa:hover {
+    background: #f5c76b;
+    transform: translateY(-2px);
+}
+
+#boton-reclamar-etapa:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==================================================
+   RENACIMIENTO
+================================================== */
+
+#seccion-renacimiento {
+    animation: aparecer 0.3s ease;
+}
+
+#seccion-renacimiento h2 {
+    color: #f5c76b;
+    margin-bottom: 15px;
+}
+
+#seccion-renacimiento p {
+    color: #d1d5db;
+    margin: 12px 0;
+    line-height: 1.6;
+}
+
+#boton-renacimiento {
+    padding: 15px 25px;
+    margin-top: 20px;
+    background: #d6a84f;
+    color: #111827;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#boton-renacimiento:hover {
+    background: #f5c76b;
+    transform: translateY(-2px);
+}
+
+#boton-renacimiento:disabled {
+    background: #4b5563;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==================================================
+   BOTONES GENERALES
+================================================== */
+
+button {
+    transition: background 0.2s, transform 0.2s, opacity 0.2s;
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed !important;
+}
+
+
+/* ==================================================
+   TARJETAS DE ESTADÍSTICAS
+================================================== */
+
+#seccion-estadisticas {
+    animation: aparecer 0.3s ease;
+}
+
+#seccion-estadisticas h2 {
+    color: #f5c76b;
+    margin-bottom: 20px;
+}
+
+
+/* ==================================================
+   SECCIONES DEL JUEGO
+================================================== */
+
+#seccion-empresas,
+#seccion-personal,
+#seccion-mejoras,
+#seccion-progresion,
+#seccion-renacimiento,
+#seccion-estadisticas {
+    animation: aparecer 0.3s ease;
+}
+
+
+/* ==================================================
+   RESPONSIVE: TABLETS
+================================================== */
+
+@media (max-width: 1000px) {
+
+    #lista-personal,
+    #lista-mejoras {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .empleados,
+    .gerentes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ==================================================
+   RESPONSIVE: CELULARES
+================================================== */
+
+@media (max-width: 650px) {
+
+    #lista-personal,
+    #lista-mejoras {
+        grid-template-columns: 1fr;
+    }
+
+    .empleados,
+    .gerentes {
+        grid-template-columns: 1fr;
+    }
+
+    .tarjeta-progresion {
+        padding: 20px;
+    }
+
+    .tarjeta-progresion h2 {
+        font-size: 19px;
+    }
+
+    #boton-reclamar-etapa,
+    #boton-renacimiento {
+        width: 100%;
+    }
+
+}
+
+
+/* ==================================================
+   MEJORAS VISUALES FINALES
+================================================== */
+
+#lista-personal > div,
+#lista-mejoras > div,
+.lista-negocios > div,
+.tarjeta-progresion {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+#lista-personal button,
+#lista-mejoras button,
+#boton-reclamar-etapa,
+#boton-renacimiento {
+    font-family: Arial, sans-serif;
+    letter-spacing: 0.3px;
+}
+
+::selection {
+    background: #d6a84f;
+    color: #111827;
+}
+/* SELECTOR DE CANTIDAD DE COMPRA */
+
+.selector-compras {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+    padding: 15px;
+    background: #151b27;
+    border: 1px solid #30394a;
+    border-radius: 10px;
+}
+
+.selector-compras span {
+    color: #cbd5e1;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.boton-cantidad {
+    padding: 10px 18px;
+    background: #202a3a;
+    color: #ffffff;
+    border: 1px solid #3b465a;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.boton-cantidad:hover {
+    background: #34445c;
+}
+
+.boton-cantidad.activo {
+    background: #d6a52d;
+    color: #111827;
+    border-color: #f0c34e;
+}
+
+.boton-cantidad:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* INFORMACIÓN DE COMPRA MÚLTIPLE */
+
+.informacion-compra {
+    margin: 15px 0;
+    padding: 12px;
+    background: #151b27;
+    border: 1px solid #30394a;
+    border-radius: 8px;
+}
+
+.informacion-compra p {
+    margin: 7px 0;
+    color: #cbd5e1;
+}
+
+.informacion-compra strong {
+    color: #f0c34e;
+}
+
+.comprar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

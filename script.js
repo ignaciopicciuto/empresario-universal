@@ -346,23 +346,22 @@ const etapasEmpresariales = [
     },
 
     {
-        nombre: "Imperio financiero",
-        descripcion: "Expandí tu imperio hacia las finanzas.",
-        negocio: 21,
-        nivelNecesario: 45,
-        dineroNecesario: 50000000000,
-        recompensa: 500000000
-    },
+    nombre: "Multinacional",
+    descripcion: "Convertí tu empresa en una corporación internacional.",
+    negocio: 20,
+    nivelNecesario: 45,
+    dineroNecesario: 50000000000,
+    recompensa: 500000000
+},
 
-    {
-        nombre: "Multinacional",
-        descripcion: "Convertí tu empresa en una corporación internacional.",
-        negocio: 20,
-        nivelNecesario: 50,
-        dineroNecesario: 100000000000,
-        recompensa: 2500000000
-    }
-
+{
+    nombre: "Imperio financiero",
+    descripcion: "Expandí tu imperio hacia las finanzas.",
+    negocio: 21,
+    nivelNecesario: 50,
+    dineroNecesario: 100000000000,
+    recompensa: 2500000000
+}
 ];
 
 
@@ -1738,7 +1737,7 @@ function actualizarPersonal() {
                             <button
                                 class="contratar-gerente"
                                 data-gerente="${i}"
-                                ${contratado || categoriaSuperada ? "disabled" : ""}
+                                ${negocio.gerente >= 0 ? "disabled" : ""}
                             >
                                 ${
                                     contratado
@@ -2744,16 +2743,108 @@ window.addEventListener("resize", () => {
 
 
 // ========================================
-// 51. INICIAR MERCADO
+// 51. COMPATIBILIDAD CON INTERFAZ
 // ========================================
 
-cargarInversiones();
+function crearInterfazInversiones() {
 
-actualizarTodoMercado();
+    actualizarTodoMercado();
+
+}
 
 
 // ========================================
-// 52. TEMPORIZADORES DEL MERCADO
+// 52. INICIAR JUEGO
+// ========================================
+
+function iniciarJuego() {
+
+    // Recuperar partidas guardadas.
+
+    cargarPartida();
+
+    cargarInversiones();
+
+
+    // Calcular ingresos y multiplicadores.
+
+    calcularMultiplicadorGeneral();
+
+    calcularIngresos();
+
+
+    // Actualizar todas las secciones.
+
+    actualizarNegocios();
+
+    actualizarPersonal();
+
+    actualizarNivel();
+
+    actualizarEstadisticas();
+
+    actualizarFinanzas();
+
+    actualizarMejorasGenerales();
+
+    actualizarRenacimiento();
+
+    actualizarProgresion();
+
+    actualizarTodoMercado();
+
+
+    console.log("Imperio Económico iniciado correctamente.");
+
+}
+console.log("PRUEBA: iniciarJuego existe");
+console.log(typeof iniciarJuego);
+
+// Ejecutar el inicio del juego.
+
+iniciarJuego();
+
+
+// ========================================
+// 53. GENERAR INGRESOS AUTOMÁTICOS
+// ========================================
+
+setInterval(() => {
+
+    if (ingresosPorSegundo > 0) {
+
+        dinero += ingresosPorSegundo;
+
+        dineroAcumulado += ingresosPorSegundo;
+
+    }
+
+    actualizarEstadisticas();
+
+    actualizarFinanzas();
+
+    actualizarRenacimiento();
+
+    actualizarProgresion();
+
+}, 1000);
+
+
+// ========================================
+// 54. GUARDADO AUTOMÁTICO
+// ========================================
+
+setInterval(() => {
+
+    guardarPartida();
+
+    guardarInversiones();
+
+}, 5000);
+
+
+// ========================================
+// 55. TEMPORIZADORES DEL MERCADO
 // ========================================
 
 setInterval(() => {
@@ -2771,20 +2862,15 @@ setInterval(() => {
 
 
 // ========================================
-// 53. COMPATIBILIDAD CON INTERFAZ
-// ========================================
-
-function crearInterfazInversiones() {
-    if (typeof actualizarTodoMercado === "function") {
-        actualizarTodoMercado();
-    }
-}
-// ========================================
-// INICIALIZAR INTERFAZ DEL JUEGO
-// ========================================
-
-actualizarNegocios();
-actualizarPersonal();
-
-// ========================================
 // FIN DEL SISTEMA
+// ========================================
+// ========================================
+// GUARDAR AL SALIR DEL JUEGO
+// ========================================
+
+window.addEventListener("beforeunload", () => {
+
+    guardarPartida();
+    guardarInversiones();
+
+});

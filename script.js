@@ -2545,8 +2545,8 @@ async function realizarRenacimiento() {
         textoCancelar: "Cancelar",
         mensaje: `
             ¿Estás seguro de realizar el <strong>Renacimiento #${renacimientos + 1}</strong>?<br><br>
-            • Perderás tu dinero, negocios, empleados y mejoras.<br>
-            • Conservás tu <strong>✨ Prestigio (${prestigio} pts)</strong> y hasta <strong>2 bienes de lujo</strong> como herencia.<br><br>
+- Perderás tu dinero, negocios, empleados y mejoras.<br>
+- Conservás tu <strong>✨ Prestigio (${prestigio} pts)</strong> y hasta <strong>2 bienes de lujo</strong> como herencia.<br><br>
             A cambio, recibirás un <strong style="color:#4ade80;">+25% permanente</strong> en todos tus ingresos.
         `
     });
@@ -3785,80 +3785,6 @@ async function prepararSubasta(uid) {
     if (entrada === null) return;
     const precioReserva = Math.max(0, parseInt(entrada, 10) || 0);
 
-    const indexActual = inventarioPatrimonio.findIndex(x => x.uid === uid);
-    if (indexActual === -1 || subastaActiva) return;
-
-    inventarioPatrimonio.splice(indexActual, 1);
-
-    const techoPostores = Math.round(bien.valorActual * multMercado * (0.95 + Math.random() * 0.45));
-
-    subastaActiva = {
-        bien,
-        ofertaActual: Math.round(bien.valorActual * 0.65),
-        precioReserva,
-        techoPostores,
-        tiempo: 15,
-        postor: "Precio Base",
-        impulsada: false
-    };
-
-    actualizarPatrimonio();
-    actualizarUISubasta();
-
-    intervaloSubastaID = setInterval(() => {
-        if (!subastaActiva) {
-            clearInterval(intervaloSubastaID);
-            return;
-        }
-
-        subastaActiva.tiempo -= 1;
-
-        if (subastaActiva.ofertaActual < subastaActiva.techoPostores && Math.random() > 0.3) {
-            const salto = Math.max(500, Math.round(subastaActiva.bien.valorActual * (0.04 + Math.random() * 0.07)));
-            subastaActiva.ofertaActual += salto;
-            subastaActiva.postor = elegirNombreMagnate();
-
-            if (subastaActiva.tiempo <= 3) subastaActiva.tiempo += 2;
-        }
-
-        actualizarUISubasta();
-
-        if (subastaActiva.tiempo <= 0) {
-            clearInterval(intervaloSubastaID);
-            cerrarSubasta();
-        }
-    }, 1000);
-}
-
-    const index = inventarioPatrimonio.findIndex(x => x.uid === uid);
-    if (index === -1) return;
-
-    const bien = inventarioPatrimonio[index];
-    const multMercado = tendenciaMercadoLujo[bien.tipo] || 1.0;
-
-    const reservaSugerida = Math.round(bien.valorActual * 0.9);
-    const entrada = await mostrarModal({
-        titulo: "Configurar Subasta",
-        icono: "🔨",
-        tipo: "prompt",
-        valorDefecto: reservaSugerida,
-        textoAceptar: "Iniciar Subasta",
-        textoCancelar: "Cancelar",
-        mensaje: `
-            <div class="modal-resumen-caja">
-                <div>Bien a subastar: <strong>${bien.icono} ${bien.nombre}</strong></div>
-                <div>Tasación actual: <strong style="color:#4ade80;">${formatoDinero(bien.valorActual)}</strong> <span style="color:#94a3b8;">(Mercado: ${multMercado.toFixed(2)}x)</span></div>
-            </div>
-            Ingresá el <strong>PRECIO MÍNIMO DE RESERVA</strong>:<br>
-            <small style="color:#94a3b8;">Si no se alcanza, vuelve a tu colección con 3% de multa.</small>
-        `
-        `
-    });
-
-    if (entrada === null) return;
-    const precioReserva = Math.max(0, parseInt(entrada, 10) || 0);
-
-    // Revalidamos por si cambió algo mientras el modal estaba abierto
     const indexActual = inventarioPatrimonio.findIndex(x => x.uid === uid);
     if (indexActual === -1 || subastaActiva) return;
 

@@ -3773,10 +3773,13 @@ async function prepararSubasta(uid) {
         textoAceptar: "Iniciar Subasta",
         textoCancelar: "Cancelar",
         mensaje: `
-            Vas a subastar: <strong>${bien.icono} ${bien.nombre}</strong><br>
-            Tasación actual: <span style="color:#10b981; font-weight:bold;">${formatoDinero(bien.valorActual)}</span> 
-            <span style="color:#94a3b8;">(Tendencia: ${multMercado.toFixed(2)}x)</span><br><br>
-            Ingresá el <strong>PRECIO MÍNIMO DE RESERVA</strong> <small style="color:#94a3b8;">(si no se alcanza, vuelve a tu colección con 3% de multa)</small>:
+            <div class="modal-resumen-caja">
+                <div>Bien a subastar: <strong>${bien.icono} ${bien.nombre}</strong></div>
+                <div>Tasación actual: <strong style="color:#4ade80;">${formatoDinero(bien.valorActual)}</strong> <span style="color:#94a3b8;">(Mercado: ${multMercado.toFixed(2)}x)</span></div>
+            </div>
+            Ingresá el <strong>PRECIO MÍNIMO DE RESERVA</strong>:<br>
+            <small style="color:#94a3b8;">Si no se alcanza, vuelve a tu colección con 3% de multa.</small>
+        `
         `
     });
 

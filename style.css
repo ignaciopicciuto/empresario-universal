@@ -1765,3 +1765,192 @@ button:disabled {
 .btn-aceptar:hover {
     filter: brightness(1.1);
 }
+/* ========================================
+   MODAL ESTILO IMPERIO ECONÓMICO (PREMIUM)
+======================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 19, 0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    padding: 16px;
+}
+
+.modal-overlay.oculto,
+.modal-input-group.oculto,
+.btn-modal.oculto {
+    display: none !important;
+}
+
+.modal-card {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #d6a84f;
+    border-top: 4px solid #f5c76b;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    color: #f8fafc;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 25px rgba(214, 168, 79, 0.15);
+    animation: modalEntrada 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: inherit;
+}
+
+@keyframes modalEntrada {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    background: rgba(214, 168, 79, 0.15);
+    border: 1px solid rgba(214, 168, 79, 0.4);
+    border-radius: 10px;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #f5c76b;
+    letter-spacing: 0.3px;
+}
+
+.modal-body {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin-bottom: 18px;
+}
+
+.modal-body strong {
+    color: #ffffff;
+}
+
+/* Caja de datos destacada dentro del modal */
+.modal-resumen-caja {
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-input-group {
+    display: flex;
+    align-items: center;
+    background: #090d16;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 0 14px;
+    margin-bottom: 22px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-input-group:focus-within {
+    border-color: #f5c76b;
+    box-shadow: 0 0 0 3px rgba(245, 199, 107, 0.2);
+}
+
+.input-prefix {
+    color: #4ade80;
+    font-weight: 800;
+    font-size: 1.25rem;
+    margin-right: 8px;
+    user-select: none;
+}
+
+#modal-input {
+    width: 100%;
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 12px 0;
+    outline: none;
+    box-shadow: none !important;
+    margin: 0 !important;
+}
+
+/* Ocultar flechitas feas del input number */
+#modal-input::-webkit-outer-spin-button,
+#modal-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-modal {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 11px 20px !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    font-size: 0.9rem !important;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.2s;
+}
+
+.btn-modal:active {
+    transform: scale(0.97);
+}
+
+.btn-cancelar {
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+    border: 1px solid #334155 !important;
+}
+
+.btn-cancelar:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+.btn-aceptar {
+    background: linear-gradient(135deg, #f5c76b 0%, #d6a84f 100%) !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(214, 168, 79, 0.3);
+}
+
+.btn-aceptar:hover {
+    filter: brightness(1.08);
+}
+.oculto {
+    display: none !important;
+}

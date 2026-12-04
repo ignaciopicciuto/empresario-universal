@@ -3,6 +3,89 @@
 // SISTEMA COMPLETO + PATRIMONIO Y SUBASTAS
 // ========================================
 
+function mostrarModal({
+    titulo = "Aviso",
+    mensaje = "",
+    icono = "🏛️",
+    tipo = "alert",
+    valorDefecto = "",
+    textoAceptar = "Aceptar",
+    textoCancelar = "Cancelar"
+}) {
+    return new Promise((resolve) => {
+        const overlay = document.getElementById("custom-modal-overlay");
+        if (!overlay) {
+            resolve(tipo === "prompt" ? null : true);
+            return;
+        }
+
+        const elTitulo = document.getElementById("modal-titulo");
+        const elMensaje = document.getElementById("modal-mensaje");
+        const elIcono = document.getElementById("modal-icono");
+        const inputContainer = document.getElementById("modal-input-container");
+        const elInput = document.getElementById("modal-input");
+        const btnAceptar = document.getElementById("modal-btn-aceptar");
+        const btnCancelar = document.getElementById("modal-btn-cancelar");
+
+        elTitulo.textContent = titulo;
+        elMensaje.innerHTML = mensaje;
+        elIcono.textContent = icono;
+        btnAceptar.textContent = textoAceptar;
+        btnCancelar.textContent = textoCancelar;
+
+        if (tipo === "prompt") {
+            inputContainer.classList.remove("oculto");
+            btnCancelar.classList.remove("oculto");
+            elInput.value = valorDefecto;
+        } else if (tipo === "confirm") {
+            inputContainer.classList.add("oculto");
+            btnCancelar.classList.remove("oculto");
+        } else {
+            inputContainer.classList.add("oculto");
+            btnCancelar.classList.add("oculto");
+        }
+
+        overlay.classList.remove("oculto");
+
+        if (tipo === "prompt") {
+            setTimeout(() => { elInput.focus(); elInput.select(); }, 50);
+        } else {
+            setTimeout(() => btnAceptar.focus(), 50);
+        }
+
+        const manejarTeclas = (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                btnAceptar.click();
+            }
+            if (e.key === "Escape" && tipo !== "alert") {
+                e.preventDefault();
+                btnCancelar.click();
+            }
+        };
+
+        const cerrar = (resultado) => {
+            overlay.classList.add("oculto");
+            btnAceptar.onclick = null;
+            btnCancelar.onclick = null;
+            document.removeEventListener("keydown", manejarTeclas);
+            resolve(resultado);
+        };
+
+        btnAceptar.onclick = () => {
+            if (tipo === "prompt") cerrar(elInput.value);
+            else cerrar(true);
+        };
+
+        btnCancelar.onclick = () => {
+            if (tipo === "prompt") cerrar(null);
+            else cerrar(false);
+        };
+
+        document.addEventListener("keydown", manejarTeclas);
+    });
+}
+
 
 // ========================================
 // 1. VARIABLES PRINCIPALES
@@ -242,12 +325,10 @@ const costoBaseRenacimiento = 500000;
 let multiplicadorRenacimiento = 1;
 
 function obtenerDescuentoInteresPorPrestigio() {
-    // Cada 100 pts de prestigio baja 2% el interés de préstamos, hasta un máximo de 50% de descuento
     return Math.min(0.50, Math.floor(prestigio / 100) * 0.02);
 }
 
 function obtenerBonoRenacimientoPorPrestigio() {
-    // Cada 500 pts de prestigio suma +5% extra al multiplicador de renacimiento
     return Math.floor(prestigio / 500) * 0.05;
 }
 
@@ -319,7 +400,6 @@ const tiposGerentes = [
 // ========================================
 
 function crearNegocio(nombre, descripcion, precio, ingreso, nivelNecesario, mejoraNombre) {
-
     return {
         nombre,
         descripcion,
@@ -339,7 +419,6 @@ function crearNegocio(nombre, descripcion, precio, ingreso, nivelNecesario, mejo
             multiplicador: 2
         }
     };
-
 }
 
 
@@ -348,161 +427,138 @@ function crearNegocio(nombre, descripcion, precio, ingreso, nivelNecesario, mejo
 // ========================================
 
 const negocios = [
-
     crearNegocio(
         "🥤 Puesto de limonada",
         "Tu primer pequeño negocio.",
         50, 1, 1,
         "Recetas mejoradas"
     ),
-
     crearNegocio(
         "🥖 Panadería",
         "Producción artesanal de alimentos.",
         250, 5, 2,
         "Hornos industriales"
     ),
-
     crearNegocio(
         "🏪 Kiosco",
         "Un comercio de barrio.",
         1000, 15, 3,
         "Ampliación de inventario"
     ),
-
     crearNegocio(
         "🛒 Supermercado",
         "Un negocio de gran escala.",
         10000, 100, 5,
         "Cajas automáticas"
     ),
-
     crearNegocio(
         "🏭 Fábrica",
         "Producción industrial.",
         100000, 750, 8,
         "Maquinaria avanzada"
     ),
-
     crearNegocio(
         "💻 Empresa tecnológica",
         "Innovación y desarrollo.",
         1000000, 5000, 12,
         "Inteligencia artificial"
     ),
-
     crearNegocio(
         "🍽️ Restaurante",
         "Un establecimiento gastronómico.",
         2500000, 12000, 14,
         "Cocina profesional"
     ),
-
     crearNegocio(
         "🏋️ Gimnasio",
         "Un centro de entrenamiento y bienestar.",
         4000000, 18000, 16,
         "Equipamiento profesional"
     ),
-
     crearNegocio(
         "🎮 Empresa de videojuegos",
         "Desarrollá y comercializá videojuegos.",
         8000000, 35000, 18,
         "Motor gráfico avanzado"
     ),
-
     crearNegocio(
         "🎬 Cine",
         "Una cadena de salas cinematográficas.",
         15000000, 65000, 20,
         "Proyección de última generación"
     ),
-
     crearNegocio(
         "🎭 Teatro",
         "Espectáculos y producciones artísticas.",
         25000000, 100000, 22,
         "Gran sala de espectáculos"
     ),
-
     crearNegocio(
         "🏨 Hotel",
         "Un establecimiento de alojamiento turístico.",
         50000000, 200000, 24,
         "Ampliación de habitaciones"
     ),
-
     crearNegocio(
         "🚗 Concesionaria",
         "Compra y venta de vehículos.",
         100000000, 400000, 26,
         "Sucursal de lujo"
     ),
-
     crearNegocio(
         "🍴 Cadena de restaurantes",
         "Una red de restaurantes en expansión.",
         200000000, 800000, 28,
         "Expansión internacional"
     ),
-
     crearNegocio(
         "🚚 Empresa de logística",
         "Transporte y distribución de mercancías.",
         400000000, 1500000, 30,
         "Flota de transporte avanzada"
     ),
-
     crearNegocio(
         "📺 Canal de televisión",
         "Producción y distribución de contenidos.",
         800000000, 3000000, 32,
         "Estudios de alta definición"
     ),
-
     crearNegocio(
         "🏗️ Constructora",
         "Desarrollo de edificios y grandes obras.",
         1500000000, 6000000, 34,
         "Maquinaria de construcción"
     ),
-
     crearNegocio(
         "🎢 Parque de diversiones",
         "Un gran complejo de entretenimiento.",
         3000000000, 12000000, 36,
         "Nuevas atracciones"
     ),
-
     crearNegocio(
         "🖥️ Empresa de software",
         "Desarrollo de programas y soluciones digitales.",
         6000000000, 25000000, 38,
         "Plataforma tecnológica propia"
     ),
-
     crearNegocio(
         "🛢️ Empresa petrolera",
         "Extracción y comercialización de energía.",
         12000000000, 50000000, 40,
         "Infraestructura energética"
     ),
-
     crearNegocio(
         "✈️ Aerolínea",
         "Transporte aéreo de pasajeros y mercancías.",
         25000000000, 100000000, 42,
         "Flota internacional"
     ),
-
     crearNegocio(
         "🏦 Banco",
         "Una entidad financiera de gran escala.",
         50000000000, 200000000, 45,
         "Red bancaria internacional"
     )
-
 ];
 
 
@@ -849,22 +905,17 @@ function mostrarSeccion(nombre) {
     destino.hidden = false;
 
     botones.forEach(boton => {
-
         boton.classList.toggle(
             "activo",
             boton.dataset.seccion === nombre
         );
-
     });
-
 }
 
 document.querySelectorAll(".menu-boton[data-seccion]").forEach(boton => {
-
     boton.addEventListener("click", () => {
         mostrarSeccion(boton.dataset.seccion);
     });
-
 });
 
 
@@ -873,7 +924,6 @@ document.querySelectorAll(".menu-boton[data-seccion]").forEach(boton => {
 // ========================================
 
 function formatoDinero(valor) {
-
     if (!Number.isFinite(valor)) return "$0";
 
     if (valor >= 1000000000000) {
@@ -893,13 +943,16 @@ function formatoDinero(valor) {
     }
 
     return "$" + Math.floor(valor).toLocaleString("es-AR");
-
 }
 
 function mostrarToast(mensaje, tipo = "info") {
     const contenedor = document.getElementById("notificaciones-toast");
     if (!contenedor) {
-        alert(mensaje);
+        mostrarModal({
+            titulo: tipo === "error" ? "Aviso" : "Notificación",
+            icono: tipo === "error" ? "⚠️" : "🏛️",
+            mensaje
+        });
         return;
     }
 
@@ -920,43 +973,42 @@ function mostrarToast(mensaje, tipo = "info") {
 // ========================================
 
 function ganarExperiencia(cantidad) {
-
     if (!Number.isFinite(cantidad) || cantidad <= 0) return;
 
     experiencia += cantidad * multiplicadorXP;
+    let subioNivel = false;
 
     while (experiencia >= experienciaNecesaria) {
-
         experiencia -= experienciaNecesaria;
-
         nivel++;
-
+        subioNivel = true;
         experienciaNecesaria = Math.floor(
             experienciaNecesaria * 1.35
         );
+    }
 
-        alert("¡Subiste al nivel " + nivel + "!");
-
+    if (subioNivel) {
+        mostrarModal({
+            titulo: "¡Nuevo Nivel Alcanzado!",
+            icono: "⭐",
+            mensaje: `¡Felicitaciones! Subiste al <strong>Nivel ${nivel}</strong>.<br>Seguí expandiendo tu imperio para desbloquear nuevas empresas y beneficios.`
+        });
     }
 
     actualizarNivel();
     actualizarProgresion();
-
 }
 
 function experienciaPorCompra(precio, factor = 1) {
-
     if (!Number.isFinite(precio) || precio <= 0) return 0;
 
     return Math.max(
         1,
         Math.floor(Math.log10(precio + 1) * 5 * factor)
     );
-
 }
 
 function actualizarNivel() {
-
     const nivelElemento = document.getElementById("nivel");
     const experienciaElemento = document.getElementById("experiencia");
     const barra = document.getElementById("barra-experiencia");
@@ -971,12 +1023,9 @@ function actualizarNivel() {
     }
 
     if (barra) {
-
         barra.style.width =
             Math.min(100, (experiencia / experienciaNecesaria) * 100) + "%";
-
     }
-
 }
 
 
@@ -996,7 +1045,6 @@ function actualizarBotonTrabajar() {
 }
 
 function calcularMultiplicadorGeneral() {
-
     multiplicadorGeneral = 1;
     ingresoPorClic = 1;
     porcentajeIngresoPorClic = 0;
@@ -1007,7 +1055,6 @@ function calcularMultiplicadorGeneral() {
     capacidadExtraEmpleados = 0;
 
     mejorasGenerales.forEach(mejora => {
-
         if (!mejora.comprada) return;
 
         switch (mejora.tipo) {
@@ -1042,13 +1089,11 @@ function calcularMultiplicadorGeneral() {
                 }
                 break;
         }
-
     });
 
     recalcularMultiplicadorRenacimiento();
     multiplicadorGeneral *= multiplicadorRenacimiento;
     actualizarBotonTrabajar();
-
 }
 
 
@@ -1057,7 +1102,6 @@ function calcularMultiplicadorGeneral() {
 // ========================================
 
 function obtenerLimiteEmpleados(negocio) {
-
     if (!negocio) return 0;
 
     const precio = negocio.precioInicial;
@@ -1076,18 +1120,15 @@ function obtenerLimiteEmpleados(negocio) {
     const extraPorUnidades = negocio.cantidad * 5;
 
     return limiteBase + extraPorUnidades + capacidadExtraEmpleados;
-
 }
 
 function contarEmpleados(negocio) {
-
     if (!negocio || !Array.isArray(negocio.empleados)) return 0;
 
     return negocio.empleados.reduce(
         (total, cantidad) => total + cantidad,
         0
     );
-
 }
 
 
@@ -1115,7 +1156,6 @@ function calcularTasaImpuestoEfectiva() {
 }
 
 function calcularIngresos() {
-
     ingresosPorSegundo = 0;
     ingresosBrutosPorSegundo = 0;
     gastosOperativosPorSegundo = 0;
@@ -1124,7 +1164,6 @@ function calcularIngresos() {
     deudaTotalPendiente = 0;
 
     negocios.forEach(negocio => {
-
         if (negocio.cantidad <= 0) return;
 
         let ingreso = negocio.ingreso;
@@ -1136,9 +1175,7 @@ function calcularIngresos() {
         let bonificacionEmpleados = 0;
 
         negocio.empleados.forEach((cantidad, indice) => {
-
             const empleado = tiposEmpleados[indice];
-
             if (!empleado) return;
 
             bonificacionEmpleados +=
@@ -1146,7 +1183,6 @@ function calcularIngresos() {
 
             gastosOperativosPorSegundo +=
                 cantidad * empleado.sueldo * multiplicadorSueldos;
-
         });
 
         ingreso *= (1 + bonificacionEmpleados);
@@ -1171,7 +1207,6 @@ function calcularIngresos() {
         ingreso *= (1 + bonificacionGerentes);
 
         ingresosBrutosPorSegundo += ingreso;
-
     });
 
     const baseImponible = Math.max(0, ingresosBrutosPorSegundo - gastosOperativosPorSegundo);
@@ -1197,7 +1232,6 @@ function calcularIngresos() {
 
     actualizarInterfazDinero();
     actualizarBotonTrabajar();
-
 }
 
 
@@ -1206,7 +1240,6 @@ function calcularIngresos() {
 // ========================================
 
 function actualizarInterfazDinero() {
-
     const dineroElemento = document.getElementById("dinero");
     const ingresosElemento = document.getElementById("ingresos") || document.getElementById("ingresos-segundo");
     const prestigioElemento = document.getElementById("prestigio");
@@ -1222,7 +1255,6 @@ function actualizarInterfazDinero() {
     if (prestigioElemento) {
         prestigioElemento.textContent = prestigio.toLocaleString("es-AR");
     }
-
 }
 
 
@@ -1231,7 +1263,6 @@ function actualizarInterfazDinero() {
 // ========================================
 
 function actualizarEstadisticas() {
-
     actualizarInterfazDinero();
 
     const capitalPanel = document.getElementById("capital-panel");
@@ -1277,7 +1308,6 @@ function actualizarEstadisticas() {
         );
         personalTotal.textContent = totalEmpleados;
     }
-
 }
 
 
@@ -1290,13 +1320,13 @@ function solicitarPrestamo(indiceOpcion) {
     if (!opcion) return;
 
     if (nivel < opcion.nivelNecesario) {
-        alert("Necesitás alcanzar el nivel " + opcion.nivelNecesario + " para solicitar este crédito.");
+        mostrarToast(`🔒 Necesitás alcanzar el nivel ${opcion.nivelNecesario} para solicitar este crédito.`, "error");
         return;
     }
 
     const yaActivo = prestamosActivos.some(p => p.id === opcion.id && p.saldoRestante > 0);
     if (yaActivo) {
-        alert("Ya tenés activo este tipo de préstamo. Cancelalo antes de solicitar otro igual.");
+        mostrarToast("⚠️ Ya tenés activo este tipo de préstamo. Cancelalo antes de solicitar otro.", "error");
         return;
     }
 
@@ -1322,13 +1352,16 @@ function solicitarPrestamo(indiceOpcion) {
     actualizarFinanzas();
     guardarPartida();
 
-    alert(
-        "🏦 ¡Crédito aprobado!\n\n" +
-        "Recibiste: " + formatoDinero(opcion.monto) + "\n" +
-        "Tasa aplicada: " + (interesEfectivo * 100).toFixed(1) + "%" +
-        (descuentoPrestigio > 0 ? " (Incluye -" + Math.round(descuentoPrestigio * 100) + "% por Prestigio)" : "") + "\n" +
-        "Total a devolver: " + formatoDinero(totalADevolver) + " (" + formatoDineroDetallado(cuotaPorSegundo) + "/s)"
-    );
+    mostrarModal({
+        titulo: "¡Crédito Aprobado!",
+        icono: "🏦",
+        mensaje: `
+            Recibiste: <strong style="color:#10b981;">${formatoDinero(opcion.monto)}</strong><br>
+            Tasa aplicada: <strong>${(interesEfectivo * 100).toFixed(1)}%</strong>
+            ${descuentoPrestigio > 0 ? `<span style="color:#4ade80;">(Incluye -${Math.round(descuentoPrestigio * 100)}% por Prestigio)</span>` : ""}<br><br>
+            Total a devolver: <strong>${formatoDinero(totalADevolver)}</strong> (${formatoDineroDetallado(cuotaPorSegundo)}/s)
+        `
+    });
 }
 
 function cancelarPrestamoAnticipado(indiceActivo) {
@@ -1336,7 +1369,7 @@ function cancelarPrestamoAnticipado(indiceActivo) {
     if (!prestamo || prestamo.saldoRestante <= 0) return;
 
     if (dinero < prestamo.saldoRestante) {
-        alert("No tenés suficiente dinero para cancelar el saldo restante (" + formatoDinero(prestamo.saldoRestante) + ").");
+        mostrarToast(`❌ No tenés suficiente dinero para liquidar (${formatoDinero(prestamo.saldoRestante)}).`, "error");
         return;
     }
 
@@ -1349,6 +1382,7 @@ function cancelarPrestamoAnticipado(indiceActivo) {
     actualizarEstadisticas();
     actualizarFinanzas();
     guardarPartida();
+    mostrarToast("✅ Deuda liquidada anticipadamente.", "exito");
 }
 
 function comprarEscudoFiscal(indice) {
@@ -1356,12 +1390,12 @@ function comprarEscudoFiscal(indice) {
     if (!escudo || escudo.comprado) return;
 
     if (nivel < escudo.nivelNecesario) {
-        alert("Necesitás alcanzar el nivel " + escudo.nivelNecesario + " para adquirir este escudo fiscal.");
+        mostrarToast(`🔒 Necesitás alcanzar el nivel ${escudo.nivelNecesario} para este escudo fiscal.`, "error");
         return;
     }
 
     if (dinero < escudo.precio) {
-        alert("No tenés suficiente dinero.");
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
     }
 
@@ -1374,6 +1408,7 @@ function comprarEscudoFiscal(indice) {
     actualizarEstadisticas();
     actualizarFinanzas();
     guardarPartida();
+    mostrarToast(`✅ Escudo contratado: ${escudo.nombre}`, "exito");
 }
 
 function procesarCuotasPrestamos() {
@@ -1398,7 +1433,6 @@ function procesarCuotasPrestamos() {
 }
 
 function actualizarFinanzas() {
-
     actualizarEstadisticas();
 
     const seccion = document.getElementById("seccion-finanzas");
@@ -1434,7 +1468,6 @@ function actualizarFinanzas() {
     contenedor.style.cssText = "display:flex; flex-direction:column; gap:24px; width:100%;";
 
     contenedor.innerHTML = `
-
         <!-- 1. FLUJO DE CAJA Y PROYECCIÓN -->
         <div style="background:linear-gradient(135deg, #1f2937 0%, #111827 100%); border:1px solid #d6a84f; border-radius:14px; padding:22px; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
@@ -1447,7 +1480,6 @@ function actualizarFinanzas() {
                 </div>
             </div>
 
-            <!-- Desglose por segundo -->
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px; margin-bottom:18px;">
                 <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:12px 14px;">
                     <span style="display:block; font-size:11px; color:#9ca3af;">INGRESOS BRUTOS</span>
@@ -1471,7 +1503,6 @@ function actualizarFinanzas() {
                 </div>
             </div>
 
-            <!-- Barra de distribución de ingresos -->
             <div style="margin-bottom:18px;">
                 <div style="display:flex; justify-content:space-between; font-size:11px; color:#9ca3af; margin-bottom:5px;">
                     <span>Distribución de ingresos brutos</span>
@@ -1485,7 +1516,6 @@ function actualizarFinanzas() {
                 </div>
             </div>
 
-            <!-- Proyección temporal -->
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
                 <div style="background:#111827; border:1px solid #374151; border-radius:10px; padding:14px; text-align:center;">
                     <span style="display:block; font-size:11px; color:#9ca3af;">EN 1 MINUTO</span>
@@ -1636,7 +1666,6 @@ function actualizarFinanzas() {
                 }).join("")}
             </div>
         </div>
-
     `;
 
     contenedor.querySelectorAll(".btn-pedir-prestamo").forEach(btn => {
@@ -1650,7 +1679,6 @@ function actualizarFinanzas() {
     contenedor.querySelectorAll(".btn-comprar-escudo").forEach(btn => {
         btn.addEventListener("click", () => comprarEscudoFiscal(Number(btn.dataset.idx)));
     });
-
 }
 
 
@@ -1673,7 +1701,6 @@ function obtenerProgresoNumericoLogro(logro) {
 }
 
 function reclamarLogro(id) {
-
     const logro = logrosEmpresariales.find(l => l.id === id);
     if (!logro || logrosReclamados.includes(id)) return;
     if (!logro.condicion()) return;
@@ -1725,15 +1752,18 @@ function reclamarLogro(id) {
     guardarPartida();
     guardarInversiones();
 
-    alert(
-        "🏆 ¡Logro reclamado: " + logro.titulo + "!\n\n" +
-        "Recibiste: " + logro.textoRecompensa
-    );
-
+    mostrarModal({
+        titulo: "¡Logro Reclamado!",
+        icono: "🏆",
+        mensaje: `
+            Completaste: <strong>${logro.titulo}</strong><br><br>
+            Recompensa recibida:<br>
+            <strong style="color:#4ade80; font-size:1.05rem;">${logro.textoRecompensa}</strong>
+        `
+    });
 }
 
 function actualizarProgresion() {
-
     const contenedor = document.getElementById("contenido-progresion") || document.getElementById("lista-progresion");
     if (!contenedor) return;
 
@@ -1807,7 +1837,6 @@ function actualizarProgresion() {
     }
 
     logrosFiltrados.forEach(logro => {
-
         const reclamado = logrosReclamados.includes(logro.id);
         const cumplido = logro.condicion();
         const porcentajeBarra = reclamado || cumplido ? 100 : obtenerProgresoNumericoLogro(logro);
@@ -1872,9 +1901,7 @@ function actualizarProgresion() {
         }
 
         grid.appendChild(tarjeta);
-
     });
-
 }
 
 
@@ -1883,9 +1910,7 @@ function actualizarProgresion() {
 // ========================================
 
 function guardarPartida() {
-
     const partida = {
-
         dinero,
         dineroAcumulado,
         nivel,
@@ -1902,29 +1927,23 @@ function guardarPartida() {
         fechaGuardado: Date.now(),
 
         negocios: negocios.map(negocio => ({
-
             precio: negocio.precio,
             cantidad: negocio.cantidad,
             multiplicador: negocio.multiplicador,
             mejoraComprada: negocio.mejoraComprada,
             empleados: negocio.empleados,
             gerentes: negocio.gerentes
-
         })),
 
         mejorasGenerales: mejorasGenerales.map(mejora => ({
-
             comprada: mejora.comprada
-
         }))
-
     };
 
     localStorage.setItem(
         "imperioEconomico",
         JSON.stringify(partida)
     );
-
 }
 
 
@@ -1933,14 +1952,12 @@ function guardarPartida() {
 // ========================================
 
 function cargarPartida() {
-
     const partidaGuardada =
         localStorage.getItem("imperioEconomico");
 
     if (!partidaGuardada) return;
 
     try {
-
         const partida = JSON.parse(partidaGuardada);
 
         if (
@@ -1948,30 +1965,19 @@ function cargarPartida() {
             !Array.isArray(partida.negocios) ||
             partida.negocios.length !== negocios.length
         ) {
-
             console.warn("La partida guardada no coincide con esta versión.");
-
             return;
-
         }
 
         dinero = partida.dinero;
-
         dineroAcumulado = partida.dineroAcumulado ?? dinero;
-
         nivel = partida.nivel ?? 1;
-
         experiencia = partida.experiencia ?? 0;
-
-        experienciaNecesaria =
-            partida.experienciaNecesaria ?? 100;
-
+        experienciaNecesaria = partida.experienciaNecesaria ?? 100;
         renacimientos = partida.renacimientos ?? 0;
-
         etapaActual = partida.etapaActual ?? 1;
         logrosReclamados = Array.isArray(partida.logrosReclamados) ? partida.logrosReclamados : [];
         prestamosActivos = Array.isArray(partida.prestamosActivos) ? partida.prestamosActivos : [];
-
         prestigio = partida.prestigio ?? 0;
         inventarioPatrimonio = Array.isArray(partida.inventarioPatrimonio) ? partida.inventarioPatrimonio : [];
 
@@ -1986,50 +1992,34 @@ function cargarPartida() {
         recalcularMultiplicadorRenacimiento();
 
         partida.negocios.forEach((datos, indice) => {
-
             const negocio = negocios[indice];
-
             negocio.precio = datos.precio ?? negocio.precioInicial;
-
             negocio.cantidad = datos.cantidad ?? 0;
-
             negocio.multiplicador = datos.multiplicador ?? 1;
-
             negocio.mejoraComprada = datos.mejoraComprada ?? false;
-
             negocio.empleados =
                 Array.isArray(datos.empleados)
                     ? datos.empleados
                     : [0, 0, 0, 0];
-
             negocio.gerentes =
                 Array.isArray(datos.gerentes)
                     ? datos.gerentes
                     : [false, false, false];
-
         });
 
         if (Array.isArray(partida.mejorasGenerales)) {
-
             partida.mejorasGenerales.forEach((datos, indice) => {
-
                 if (mejorasGenerales[indice]) {
-
                     mejorasGenerales[indice].comprada =
                         datos.comprada ?? false;
-
                 }
-
             });
-
         }
 
         calcularMultiplicadorGeneral();
-
         calcularIngresos();
 
         if (partida.fechaGuardado) {
-
             let segundosDesconectado =
                 (Date.now() - partida.fechaGuardado) / 1000;
 
@@ -2042,28 +2032,23 @@ function cargarPartida() {
                 ingresosPorSegundo * segundosDesconectado;
 
             dinero += gananciasOffline;
-
             dineroAcumulado += Math.max(0, gananciasOffline);
 
             if (gananciasOffline > 0) {
-
-                alert(
-                    "¡Bienvenido nuevamente!\n\n" +
-                    "Tus empresas generaron " +
-                    formatoDinero(gananciasOffline) +
-                    " mientras estabas desconectado."
-                );
-
+                mostrarModal({
+                    titulo: "¡Bienvenido Nuevamente!",
+                    icono: "💼",
+                    textoAceptar: "Cobrar Ganancias",
+                    mensaje: `
+                        Mientras estuviste desconectado, tus empresas siguieron produciendo:<br><br>
+                        <strong style="color:#10b981; font-size:1.3rem;">+${formatoDinero(gananciasOffline)}</strong>
+                    `
+                });
             }
-
         }
-
     } catch (error) {
-
         console.error("Error al cargar la partida:", error);
-
     }
-
 }
 
 
@@ -2074,13 +2059,10 @@ function cargarPartida() {
 const botonTrabajar = document.getElementById("trabajar");
 
 if (botonTrabajar) {
-
     botonTrabajar.addEventListener("click", () => {
-
         const ganancia = calcularGananciaPorClic();
 
         dinero += ganancia;
-
         dineroAcumulado += ganancia;
 
         actualizarEstadisticas();
@@ -2088,9 +2070,7 @@ if (botonTrabajar) {
         actualizarProgresion();
 
         guardarPartida();
-
     });
-
 }
 
 
@@ -2105,7 +2085,6 @@ function obtenerPrecioNegocioConDescuento(precioBase) {
 }
 
 function calcularCantidadMaxima(indice) {
-
     const negocio = negocios[indice];
     const primerPrecio = obtenerPrecioNegocioConDescuento(negocio.precio);
     if (!negocio || dinero < primerPrecio) return 0;
@@ -2124,12 +2103,11 @@ function calcularCantidadMaxima(indice) {
 }
 
 function comprarNegocio(indice) {
-
     const negocio = negocios[indice];
     if (!negocio) return;
 
     if (nivel < negocio.nivelNecesario) {
-        alert("Necesitás alcanzar el nivel " + negocio.nivelNecesario);
+        mostrarToast(`🔒 Necesitás alcanzar el nivel ${negocio.nivelNecesario}.`, "error");
         return;
     }
 
@@ -2138,7 +2116,7 @@ function comprarNegocio(indice) {
         : Math.max(1, Number(cantidadCompra) || 1);
 
     if (cantidadSolicitada <= 0) {
-        alert("No tenés suficiente dinero para comprar este negocio.");
+        mostrarToast("❌ No tenés suficiente dinero para comprar este negocio.", "error");
         return;
     }
 
@@ -2158,7 +2136,7 @@ function comprarNegocio(indice) {
     }
 
     if (cantidadReal === 0) {
-        alert("No tenés suficiente dinero.");
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
     }
 
@@ -2177,7 +2155,6 @@ function comprarNegocio(indice) {
 }
 
 function iniciarSelectorCompras() {
-
     const lista = document.getElementById("lista-negocios");
     if (!lista || !lista.parentElement) return;
 
@@ -2230,42 +2207,35 @@ function iniciarSelectorCompras() {
 // ========================================
 
 function comprarMejora(indice) {
-
     const negocio = negocios[indice];
-
     if (!negocio) return;
 
     if (negocio.cantidad === 0) {
-        alert("Primero necesitás comprar este negocio.");
+        mostrarToast("⚠️ Primero necesitás comprar este negocio.", "error");
         return;
     }
 
     if (negocio.mejoraComprada) {
-        alert("Ya compraste esta mejora.");
+        mostrarToast("⚠️ Ya compraste esta mejora.", "error");
         return;
     }
 
     if (dinero < negocio.mejora.precio) {
-        alert("No tenés suficiente dinero.");
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
     }
 
     dinero -= negocio.mejora.precio;
-
     negocio.multiplicador *= negocio.mejora.multiplicador;
-
     negocio.mejoraComprada = true;
 
     ganarExperiencia(experienciaPorCompra(negocio.mejora.precio, 0.5));
 
     calcularIngresos();
-
     actualizarNegocios();
     actualizarEstadisticas();
     actualizarRenacimiento();
-
     guardarPartida();
-
 }
 
 
@@ -2297,14 +2267,13 @@ function calcularCantidadEmpleadosAContratar(negocio, indiceEmpleado) {
 }
 
 function contratarEmpleado(indiceNegocio, indiceEmpleado) {
-
     const negocio = negocios[indiceNegocio];
     const empleado = tiposEmpleados[indiceEmpleado];
 
     if (!negocio || !empleado) return;
 
     if (negocio.cantidad === 0) {
-        alert("Primero necesitás comprar este negocio.");
+        mostrarToast("⚠️ Primero necesitás comprar este negocio.", "error");
         return;
     }
 
@@ -2312,19 +2281,14 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
     const limitePorTipo = obtenerLimiteEmpleados(negocio);
 
     if (contratadosActual >= limitePorTipo) {
-        alert(
-            "Alcanzaste el límite máximo para " +
-            empleado.nombre +
-            " en este negocio (" + limitePorTipo + ").\n" +
-            "Comprá más unidades del negocio para ampliar la capacidad."
-        );
+        mostrarToast(`⚠️ Límite alcanzado para ${empleado.nombre} (${limitePorTipo}). Comprá más sucursales.`, "error");
         return;
     }
 
     const cantidadReal = calcularCantidadEmpleadosAContratar(negocio, indiceEmpleado);
 
     if (cantidadReal <= 0) {
-        alert("No tenés suficiente dinero.");
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
     }
 
@@ -2336,14 +2300,11 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
     ganarExperiencia(experienciaPorCompra(costoTotal, 0.4));
 
     calcularIngresos();
-
     actualizarPersonal();
     actualizarNegocios();
     actualizarEstadisticas();
     actualizarProgresion();
-
     guardarPartida();
-
 }
 
 
@@ -2352,14 +2313,13 @@ function contratarEmpleado(indiceNegocio, indiceEmpleado) {
 // ========================================
 
 function contratarGerente(indiceNegocio, indiceGerente) {
-
     const negocio = negocios[indiceNegocio];
     const gerente = tiposGerentes[indiceGerente];
 
     if (!negocio || !gerente) return;
 
     if (negocio.cantidad === 0) {
-        alert("Primero necesitás comprar este negocio.");
+        mostrarToast("⚠️ Primero necesitás comprar este negocio.", "error");
         return;
     }
 
@@ -2368,29 +2328,25 @@ function contratarGerente(indiceNegocio, indiceGerente) {
     }
 
     if (negocio.gerentes[indiceGerente]) {
-        alert("Este gerente ya está contratado en este negocio.");
+        mostrarToast("⚠️ Este gerente ya está contratado en este negocio.", "error");
         return;
     }
 
     if (dinero < gerente.precio) {
-        alert("No tenés suficiente dinero.");
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
     }
 
     dinero -= gerente.precio;
-
     negocio.gerentes[indiceGerente] = true;
 
     ganarExperiencia(experienciaPorCompra(gerente.precio, 0.6));
 
     calcularIngresos();
-
     actualizarPersonal();
     actualizarNegocios();
     actualizarEstadisticas();
-
     guardarPartida();
-
 }
 
 
@@ -2399,50 +2355,32 @@ function contratarGerente(indiceNegocio, indiceGerente) {
 // ========================================
 
 function actualizarNegocios() {
-
     const contenedor = document.getElementById("lista-negocios");
-
     if (!contenedor) return;
 
     iniciarSelectorCompras();
-
     contenedor.innerHTML = "";
 
     negocios.forEach((negocio, indice) => {
-
         const desbloqueado = nivel >= negocio.nivelNecesario;
         const precioMostrar = obtenerPrecioNegocioConDescuento(negocio.precio);
 
         const tarjeta = document.createElement("div");
-
         tarjeta.className = "tarjeta-negocio";
 
         tarjeta.innerHTML = `
-
             <h3>${negocio.nombre}</h3>
-
             <p>${negocio.descripcion}</p>
-
             <p>Precio: ${formatoDinero(precioMostrar)}</p>
-
             <p>Ingresos por unidad: ${formatoDinero(negocio.ingreso)}</p>
-
             <p>Unidades compradas: ${negocio.cantidad}</p>
-
             <p>Nivel necesario: ${negocio.nivelNecesario}</p>
-
             <p>Empleados totales: ${contarEmpleados(negocio)} / ${obtenerLimiteEmpleados(negocio) * tiposEmpleados.length}</p>
 
             ${
                 desbloqueado
-                ? `
-                    <button class="boton-comprar" data-indice="${indice}">
-                        Comprar
-                    </button>
-                `
-                : `
-                    <p>🔒 Desbloqueado en nivel ${negocio.nivelNecesario}</p>
-                `
+                ? `<button class="boton-comprar" data-indice="${indice}">Comprar</button>`
+                : `<p>🔒 Desbloqueado en nivel ${negocio.nivelNecesario}</p>`
             }
 
             <button
@@ -2456,33 +2394,22 @@ function actualizarNegocios() {
                     : "Mejora: " + negocio.mejora.nombre + " (" + formatoDinero(negocio.mejora.precio) + ")"
                 }
             </button>
-
         `;
 
         contenedor.appendChild(tarjeta);
-
     });
 
     contenedor.querySelectorAll(".boton-comprar").forEach(boton => {
-
         boton.addEventListener("click", () => {
-
             comprarNegocio(Number(boton.dataset.indice));
-
         });
-
     });
 
     contenedor.querySelectorAll(".boton-mejora").forEach(boton => {
-
         boton.addEventListener("click", () => {
-
             comprarMejora(Number(boton.dataset.indice));
-
         });
-
     });
-
 }
 
 
@@ -2491,14 +2418,12 @@ function actualizarNegocios() {
 // ========================================
 
 function formatoDineroDetallado(valor) {
-
     if (!Number.isFinite(valor)) return "$0";
 
     return "$" + valor.toLocaleString("es-AR", {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
     });
-
 }
 
 
@@ -2507,45 +2432,16 @@ function formatoDineroDetallado(valor) {
 // ========================================
 
 const requisitosRenacimiento = [
-    {
-        costo: 500000,
-        nivelNecesario: 8,
-        empresaIndice: 4
-    },
-    {
-        costo: 5000000,
-        nivelNecesario: 14,
-        empresaIndice: 6
-    },
-    {
-        costo: 50000000,
-        nivelNecesario: 20,
-        empresaIndice: 9
-    },
-    {
-        costo: 500000000,
-        nivelNecesario: 26,
-        empresaIndice: 12
-    },
-    {
-        costo: 5000000000,
-        nivelNecesario: 34,
-        empresaIndice: 16
-    },
-    {
-        costo: 50000000000,
-        nivelNecesario: 42,
-        empresaIndice: 20
-    },
-    {
-        costo: 250000000000,
-        nivelNecesario: 48,
-        empresaIndice: 21
-    }
+    { costo: 500000, nivelNecesario: 8, empresaIndice: 4 },
+    { costo: 5000000, nivelNecesario: 14, empresaIndice: 6 },
+    { costo: 50000000, nivelNecesario: 20, empresaIndice: 9 },
+    { costo: 500000000, nivelNecesario: 26, empresaIndice: 12 },
+    { costo: 5000000000, nivelNecesario: 34, empresaIndice: 16 },
+    { costo: 50000000000, nivelNecesario: 42, empresaIndice: 20 },
+    { costo: 250000000000, nivelNecesario: 48, empresaIndice: 21 }
 ];
 
 function obtenerRequisitosRenacimiento() {
-
     if (renacimientos < requisitosRenacimiento.length) {
         return requisitosRenacimiento[renacimientos];
     }
@@ -2558,11 +2454,9 @@ function obtenerRequisitosRenacimiento() {
         nivelNecesario: ultimo.nivelNecesario + (extra * 5),
         empresaIndice: 21
     };
-
 }
 
 function cumpleRequisitosRenacimiento() {
-
     const req = obtenerRequisitosRenacimiento();
     const empresaRequerida = negocios[req.empresaIndice];
 
@@ -2578,11 +2472,9 @@ function cumpleRequisitosRenacimiento() {
         cumpleEmpresa,
         puedeRenacer: cumpleDinero && cumpleNivel && cumpleEmpresa
     };
-
 }
 
 function actualizarRenacimiento() {
-
     const datos = cumpleRequisitosRenacimiento();
     const { req, empresaRequerida, cumpleDinero, cumpleNivel, cumpleEmpresa, puedeRenacer } = datos;
 
@@ -2635,24 +2527,29 @@ function actualizarRenacimiento() {
             boton.addEventListener("click", realizarRenacimiento);
         }
     }
-
 }
 
-function realizarRenacimiento() {
-
+async function realizarRenacimiento() {
     const datos = cumpleRequisitosRenacimiento();
 
     if (!datos.puedeRenacer) {
-        alert("Todavía no cumplís todos los requisitos para renacer.");
+        mostrarToast("⚠️ Todavía no cumplís todos los requisitos para renacer.", "error");
         return;
     }
 
-    const confirmar = confirm(
-        "¿Estás seguro de realizar el renacimiento #" + (renacimientos + 1) + "?\n\n" +
-        "Vas a perder tu dinero, negocios, empleados y mejoras.\n" +
-        "Conservás tu ✨ Prestigio (" + prestigio + " pts) y hasta 2 bienes de lujo más valiosos como herencia.\n\n" +
-        "A cambio, recibirás un multiplicador permanente del +25% en todos tus ingresos."
-    );
+    const confirmar = await mostrarModal({
+        titulo: `Renacimiento #${renacimientos + 1}`,
+        icono: "🔄",
+        tipo: "confirm",
+        textoAceptar: "Sí, Renacer",
+        textoCancelar: "Cancelar",
+        mensaje: `
+            ¿Estás seguro de realizar el <strong>Renacimiento #${renacimientos + 1}</strong>?<br><br>
+            • Perderás tu dinero, negocios, empleados y mejoras.<br>
+            • Conservás tu <strong>✨ Prestigio (${prestigio} pts)</strong> y hasta <strong>2 bienes de lujo</strong> como herencia.<br><br>
+            A cambio, recibirás un <strong style="color:#4ade80;">+25% permanente</strong> en todos tus ingresos.
+        `
+    });
 
     if (!confirmar) return;
 
@@ -2662,7 +2559,6 @@ function realizarRenacimiento() {
         subastaActiva = null;
     }
 
-    // Herencia de Patrimonio: conserva los 2 bienes de mayor valor actual
     if (inventarioPatrimonio.length > 2) {
         inventarioPatrimonio.sort((a, b) => b.valorActual - a.valorActual);
         inventarioPatrimonio = inventarioPatrimonio.slice(0, 2);
@@ -2710,12 +2606,14 @@ function realizarRenacimiento() {
 
     guardarPartida();
 
-    alert(
-        "¡Renacimiento completado!\n\n" +
-        "Renacimientos: " + renacimientos + "\n" +
-        "Nuevo multiplicador total (incluyendo Prestigio): x" + multiplicadorRenacimiento.toFixed(2)
-    );
-
+    await mostrarModal({
+        titulo: "¡Renacimiento Completado!",
+        icono: "✨",
+        mensaje: `
+            Renacimientos totales: <strong>${renacimientos}</strong><br>
+            Nuevo multiplicador total (incluyendo Prestigio): <strong style="color:#4ade80;">x${multiplicadorRenacimiento.toFixed(2)}</strong>
+        `
+    });
 }
 
 
@@ -2726,9 +2624,7 @@ function realizarRenacimiento() {
 let empresaPersonalSeleccionada = 0;
 
 function actualizarPersonal() {
-
     const lista = document.getElementById("lista-personal");
-
     if (!lista) return;
 
     if (!negocios[empresaPersonalSeleccionada] || negocios[empresaPersonalSeleccionada].cantidad === 0) {
@@ -2739,7 +2635,6 @@ function actualizarPersonal() {
     }
 
     lista.innerHTML = "";
-
     lista.style.cssText = "display:flex; flex-direction:column; gap:20px; width:100%;";
 
     const barraPestanas = document.createElement("div");
@@ -2802,7 +2697,6 @@ function actualizarPersonal() {
     const capacidadTotal = limitePorTipo * tiposEmpleados.length;
 
     panel.innerHTML = `
-
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-bottom:1px solid #374151; padding-bottom:16px;">
             <div>
                 <h3 style="color:#f5c76b; font-size:22px; margin:0 0 4px 0;">${negocio.nombre}</h3>
@@ -2841,9 +2735,7 @@ function actualizarPersonal() {
         </div>
 
         <div style="display:flex; flex-direction:column; gap:10px;">
-
             ${tiposEmpleados.map((empleado, i) => {
-
                 const contratadosTipo = negocio.empleados[i];
                 const lleno = contratadosTipo >= limitePorTipo;
                 const espacioRestante = Math.max(0, limitePorTipo - contratadosTipo);
@@ -2861,7 +2753,6 @@ function actualizarPersonal() {
 
                 return `
                     <div style="background:#111827; border:1px solid ${lleno ? "#66512e" : puedePagar ? "#374151" : "#262f3f"}; border-radius:11px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-
                         <div style="flex:1 1 260px; min-width:220px;">
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
                                 <strong style="color:#f5c76b; font-size:16px;">${empleado.nombre}</strong>
@@ -2898,20 +2789,16 @@ function actualizarPersonal() {
                                 }
                             </button>
                         </div>
-
                     </div>
                 `;
             }).join("")}
-
         </div>
 
         <div style="border-top:1px solid #374151; padding-top:18px;">
             <h4 style="color:#ffffff; font-size:16px; margin:0 0 12px 0;">💼 Gerencia empresarial</h4>
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
-
                 ${tiposGerentes.map((gerente, i) => {
-
                     const usaArrayGerentes = Array.isArray(negocio.gerentes);
                     const contratado = usaArrayGerentes
                         ? Boolean(negocio.gerentes[i])
@@ -2950,12 +2837,9 @@ function actualizarPersonal() {
                             </button>
                         </div>
                     `;
-
                 }).join("")}
-
             </div>
         </div>
-
     `;
 
     panel.querySelectorAll(".boton-cantidad-personal").forEach(boton => {
@@ -2985,7 +2869,6 @@ function actualizarPersonal() {
     });
 
     lista.appendChild(panel);
-
 }
 
 
@@ -2994,23 +2877,20 @@ function actualizarPersonal() {
 // ========================================
 
 function comprarMejoraGeneral(indice) {
-
     const mejora = mejorasGenerales[indice];
-
     if (!mejora || mejora.comprada) return;
 
     if (nivel < mejora.nivelNecesario) {
-        alert("Necesitás alcanzar el nivel " + mejora.nivelNecesario + " para desbloquear esta mejora.");
+        mostrarToast(`🔒 Necesitás alcanzar el nivel ${mejora.nivelNecesario} para desbloquear esta mejora.`, "error");
         return;
     }
 
     if (dinero < mejora.precio) {
-        alert("No tenés suficiente dinero.");
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
     }
 
     dinero -= mejora.precio;
-
     mejora.comprada = true;
 
     ganarExperiencia(
@@ -3018,7 +2898,6 @@ function comprarMejoraGeneral(indice) {
     );
 
     calcularMultiplicadorGeneral();
-
     calcularIngresos();
 
     actualizarNegocios();
@@ -3030,7 +2909,6 @@ function comprarMejoraGeneral(indice) {
     actualizarTodoMercado();
 
     guardarPartida();
-
 }
 
 
@@ -3041,9 +2919,7 @@ function comprarMejoraGeneral(indice) {
 let filtroMejorasActual = "todas";
 
 function actualizarMejorasGenerales() {
-
     const lista = document.getElementById("lista-mejoras");
-
     if (!lista) return;
 
     const compradasCount = mejorasGenerales.filter(m => m.comprada).length;
@@ -3123,7 +2999,6 @@ function actualizarMejorasGenerales() {
     }
 
     mejorasFiltradas.forEach(({ mejora, indice }) => {
-
         const desbloqueadaNivel = nivel >= mejora.nivelNecesario;
         const puedeComprar = !mejora.comprada && desbloqueadaNivel && dinero >= mejora.precio;
 
@@ -3202,9 +3077,7 @@ function actualizarMejorasGenerales() {
         }
 
         grid.appendChild(tarjeta);
-
     });
-
 }
 
 
@@ -3213,7 +3086,6 @@ function actualizarMejorasGenerales() {
 // ========================================
 
 let inversiones = [
-
     {
         nombre: "🏦 Plazo fijo",
         descripcion: "Inversión conservadora.",
@@ -3229,7 +3101,6 @@ let inversiones = [
         historial: [10000],
         variacion: 0
     },
-
     {
         nombre: "📈 Acciones",
         descripcion: "Participaciones en empresas.",
@@ -3245,7 +3116,6 @@ let inversiones = [
         historial: [50000],
         variacion: 0
     },
-
     {
         nombre: "🏢 Bienes raíces",
         descripcion: "Propiedades e inversiones inmobiliarias.",
@@ -3261,7 +3131,6 @@ let inversiones = [
         historial: [250000],
         variacion: 0
     },
-
     {
         nombre: "🪙 Fondo de inversión",
         descripcion: "Cartera diversificada de activos.",
@@ -3277,7 +3146,6 @@ let inversiones = [
         historial: [1000000],
         variacion: 0
     },
-
     {
         nombre: "🌎 Fondo internacional",
         descripcion: "Inversiones en mercados internacionales.",
@@ -3293,7 +3161,6 @@ let inversiones = [
         historial: [10000000],
         variacion: 0
     }
-
 ];
 
 
@@ -3311,11 +3178,8 @@ let operacionesMercado = 0;
 // ========================================
 
 function formatoPorcentaje(valor) {
-
     const signo = valor > 0 ? "+" : "";
-
     return signo + valor.toFixed(2) + "%";
-
 }
 
 
@@ -3324,30 +3188,19 @@ function formatoPorcentaje(valor) {
 // ========================================
 
 function comprarInversion(indice) {
-
     const inversion = inversiones[indice];
-
     if (!inversion) return;
 
     if (nivel < inversion.nivel) {
-
-        alert(
-            "Necesitás alcanzar el nivel " +
-            inversion.nivel
-        );
-
+        mostrarToast(`🔒 Necesitás alcanzar el nivel ${inversion.nivel}.`, "error");
         return;
-
     }
 
     const precioCompra = inversion.precio;
 
     if (dinero < precioCompra) {
-
-        alert("No tenés suficiente dinero.");
-
+        mostrarToast("❌ No tenés suficiente dinero.", "error");
         return;
-
     }
 
     dinero -= precioCompra;
@@ -3368,10 +3221,8 @@ function comprarInversion(indice) {
     operacionesMercado++;
 
     actualizarTodoMercado();
-
     guardarInversiones();
     guardarPartida();
-
 }
 
 
@@ -3380,20 +3231,14 @@ function comprarInversion(indice) {
 // ========================================
 
 function venderInversion(indice) {
-
     const inversion = inversiones[indice];
-
     if (!inversion || inversion.cantidad <= 0) return;
 
     const precioVenta = inversion.precio;
-
-    const resultado =
-        precioVenta - inversion.costoPromedio;
+    const resultado = precioVenta - inversion.costoPromedio;
 
     gananciasRealizadas += resultado;
-
     dinero += precioVenta;
-
     inversion.cantidad--;
 
     if (inversion.cantidad === 0) {
@@ -3403,10 +3248,8 @@ function venderInversion(indice) {
     operacionesMercado++;
 
     actualizarTodoMercado();
-
     guardarInversiones();
     guardarPartida();
-
 }
 
 
@@ -3415,9 +3258,7 @@ function venderInversion(indice) {
 // ========================================
 
 function actualizarCotizaciones() {
-
     inversiones.forEach(inversion => {
-
         const precioAnterior = inversion.precio;
 
         const movimiento =
@@ -3440,13 +3281,10 @@ function actualizarCotizaciones() {
         if (inversion.historial.length > 40) {
             inversion.historial.shift();
         }
-
     });
 
     actualizarTodoMercado();
-
     guardarInversiones();
-
 }
 
 
@@ -3455,15 +3293,12 @@ function actualizarCotizaciones() {
 // ========================================
 
 function procesarInversiones() {
-
     inversiones.forEach(inversion => {
-
         if (inversion.cantidad <= 0) return;
 
         inversion.tiempo++;
 
         if (inversion.tiempo >= inversion.intervalo) {
-
             const ganancia =
                 inversion.precio *
                 inversion.porcentaje *
@@ -3471,22 +3306,15 @@ function procesarInversiones() {
                 multiplicadorBolsa;
 
             dinero += ganancia;
-
             dineroAcumulado += ganancia;
-
             gananciasInversiones += ganancia;
-
             inversion.tiempo = 0;
-
         }
-
     });
 
     actualizarTodoMercado();
-
     guardarInversiones();
     guardarPartida();
-
 }
 
 
@@ -3495,14 +3323,10 @@ function procesarInversiones() {
 // ========================================
 
 function calcularCapitalInvertido() {
-
     return inversiones.reduce((total, inversion) => {
-
         return total +
             inversion.cantidad * inversion.costoPromedio;
-
     }, 0);
-
 }
 
 
@@ -3511,14 +3335,10 @@ function calcularCapitalInvertido() {
 // ========================================
 
 function calcularValorCartera() {
-
     return inversiones.reduce((total, inversion) => {
-
         return total +
             inversion.cantidad * inversion.precio;
-
     }, 0);
-
 }
 
 
@@ -3527,9 +3347,7 @@ function calcularValorCartera() {
 // ========================================
 
 function calcularRendimientoInversiones() {
-
     return inversiones.reduce((total, inversion) => {
-
         if (inversion.cantidad <= 0) return total;
 
         return total +
@@ -3540,9 +3358,7 @@ function calcularRendimientoInversiones() {
                 multiplicadorBolsa /
                 inversion.intervalo
             );
-
     }, 0);
-
 }
 
 
@@ -3551,18 +3367,10 @@ function calcularRendimientoInversiones() {
 // ========================================
 
 function actualizarResumenMercado() {
-
-    const dineroHTML =
-        document.getElementById("mercado-dinero");
-
-    const capitalHTML =
-        document.getElementById("mercado-capital");
-
-    const gananciasHTML =
-        document.getElementById("mercado-ganancias");
-
-    const rendimientoHTML =
-        document.getElementById("mercado-rendimiento");
+    const dineroHTML = document.getElementById("mercado-dinero");
+    const capitalHTML = document.getElementById("mercado-capital");
+    const gananciasHTML = document.getElementById("mercado-ganancias");
+    const rendimientoHTML = document.getElementById("mercado-rendimiento");
 
     if (dineroHTML) {
         dineroHTML.textContent = formatoDinero(dinero);
@@ -3574,7 +3382,6 @@ function actualizarResumenMercado() {
     }
 
     if (gananciasHTML) {
-
         const resultadoTotal =
             gananciasInversiones + gananciasRealizadas;
 
@@ -3583,18 +3390,14 @@ function actualizarResumenMercado() {
 
         gananciasHTML.style.color =
             resultadoTotal >= 0 ? "#4ade80" : "#f87171";
-
     }
 
     if (rendimientoHTML) {
-
         rendimientoHTML.textContent =
             formatoDineroDetallado(
                 calcularRendimientoInversiones()
             ) + "/s";
-
     }
-
 }
 
 
@@ -3603,73 +3406,50 @@ function actualizarResumenMercado() {
 // ========================================
 
 function actualizarTablaMercado() {
-
-    const tabla =
-        document.getElementById("tabla-cotizaciones");
-
+    const tabla = document.getElementById("tabla-cotizaciones");
     if (!tabla) return;
 
     tabla.innerHTML = "";
 
     inversiones.forEach((inversion, indice) => {
-
         const fila = document.createElement("tr");
-
         const bloqueada = nivel < inversion.nivel;
 
         let claseVariacion = "variacion-neutra";
-
-        if (inversion.variacion > 0) {
-            claseVariacion = "variacion-positiva";
-        }
-
-        if (inversion.variacion < 0) {
-            claseVariacion = "variacion-negativa";
-        }
+        if (inversion.variacion > 0) claseVariacion = "variacion-positiva";
+        if (inversion.variacion < 0) claseVariacion = "variacion-negativa";
 
         fila.innerHTML = `
-
             <td>
                 ${inversion.nombre}
                 ${bloqueada ? " 🔒" : ""}
             </td>
-
             <td>
                 ${formatoDineroDetallado(inversion.precio)}
             </td>
-
             <td class="${claseVariacion}">
                 ${formatoPorcentaje(inversion.variacion)}
             </td>
-
             <td>
                 ${inversion.cantidad}
             </td>
-
             <td>
-
                 <button
                     class="boton-comprar-mercado"
                     ${bloqueada || dinero < inversion.precio ? "disabled" : ""}
                 >
                     ${bloqueada ? "BLOQUEADO" : "COMPRAR"}
                 </button>
-
             </td>
-
         `;
 
         fila.querySelector(".boton-comprar-mercado")
             .addEventListener("click", () => {
-
                 comprarInversion(indice);
-
             });
 
         tabla.appendChild(fila);
-
     });
-
 }
 
 
@@ -3678,112 +3458,56 @@ function actualizarTablaMercado() {
 // ========================================
 
 function actualizarCartera() {
-
-    const cartera =
-        document.getElementById("cartera-inversiones");
-
+    const cartera = document.getElementById("cartera-inversiones");
     if (!cartera) return;
 
     cartera.innerHTML = "";
-
     let cantidadActivos = 0;
 
     inversiones.forEach((inversion, indice) => {
-
         if (inversion.cantidad <= 0) return;
 
         cantidadActivos++;
 
-        const valorActual =
-            inversion.cantidad * inversion.precio;
-
-        const capitalInvertido =
-            inversion.cantidad * inversion.costoPromedio;
-
-        const resultado =
-            valorActual - capitalInvertido;
+        const valorActual = inversion.cantidad * inversion.precio;
+        const capitalInvertido = inversion.cantidad * inversion.costoPromedio;
+        const resultado = valorActual - capitalInvertido;
 
         const tarjeta = document.createElement("div");
-
         tarjeta.className = "tarjeta-cartera";
 
         tarjeta.innerHTML = `
-
             <h3>${inversion.nombre}</h3>
-
-            <p>
-                Unidades:
-                <strong>${inversion.cantidad}</strong>
-            </p>
-
-            <p>
-                Precio promedio:
-                <strong>
-                    ${formatoDineroDetallado(inversion.costoPromedio)}
-                </strong>
-            </p>
-
-            <p>
-                Valor actual:
-                <strong>
-                    ${formatoDineroDetallado(valorActual)}
-                </strong>
-            </p>
-
+            <p>Unidades: <strong>${inversion.cantidad}</strong></p>
+            <p>Precio promedio: <strong>${formatoDineroDetallado(inversion.costoPromedio)}</strong></p>
+            <p>Valor actual: <strong>${formatoDineroDetallado(valorActual)}</strong></p>
             <p>
                 Resultado:
                 <strong style="color:${resultado >= 0 ? "#4ade80" : "#f87171"}">
                     ${formatoDineroDetallado(resultado)}
                 </strong>
             </p>
-
-            <p>
-                Próximo rendimiento:
-                ${Math.max(
-                    0,
-                    inversion.intervalo - inversion.tiempo
-                )} segundos
-            </p>
-
-            <button class="boton-vender">
-                VENDER UNA UNIDAD
-            </button>
-
+            <p>Próximo rendimiento: ${Math.max(0, inversion.intervalo - inversion.tiempo)} segundos</p>
+            <button class="boton-vender">VENDER UNA UNIDAD</button>
         `;
 
         tarjeta.querySelector(".boton-vender")
             .addEventListener("click", () => {
-
                 venderInversion(indice);
-
             });
 
         cartera.appendChild(tarjeta);
-
     });
 
     if (cantidadActivos === 0) {
-
         cartera.innerHTML = `
-
             <div class="cartera-vacia">
-
                 <h3>📭 Tu cartera está vacía</h3>
-
-                <p>
-                    Todavía no adquiriste activos financieros.
-                </p>
-
-                <p>
-                    Explorá el mercado y realizá tu primera inversión.
-                </p>
-
+                <p>Todavía no adquiriste activos financieros.</p>
+                <p>Explorá el mercado y realizá tu primera inversión.</p>
             </div>
-
         `;
-
     }
-
 }
 
 
@@ -3792,50 +3516,37 @@ function actualizarCartera() {
 // ========================================
 
 function dibujarGraficoMercado() {
-
-    const canvas =
-        document.getElementById("grafico-mercado");
-
+    const canvas = document.getElementById("grafico-mercado");
     if (!canvas) return;
 
-    const selector =
-        document.getElementById("selector-grafico");
-
+    const selector = document.getElementById("selector-grafico");
     if (!selector) return;
 
     const indice = Number(selector.value);
-
     const inversion = inversiones[indice];
-
     if (!inversion) return;
 
     const contexto = canvas.getContext("2d");
-
     const ancho = canvas.clientWidth;
     const alto = canvas.clientHeight;
 
     if (ancho <= 0 || alto <= 0) return;
 
     const escala = window.devicePixelRatio || 1;
-
     canvas.width = ancho * escala;
     canvas.height = alto * escala;
 
     contexto.setTransform(escala, 0, 0, escala, 0, 0);
-
     contexto.clearRect(0, 0, ancho, alto);
 
     const historial = inversion.historial;
-
     if (historial.length < 2) return;
 
     const minimo = Math.min(...historial) * 0.995;
     const maximo = Math.max(...historial) * 1.005;
-
     const rango = Math.max(1, maximo - minimo);
 
     const margen = 25;
-
     const anchoGrafico = ancho - margen * 2;
     const altoGrafico = alto - margen * 2;
 
@@ -3843,63 +3554,30 @@ function dibujarGraficoMercado() {
     contexto.lineWidth = 1;
 
     for (let i = 0; i <= 4; i++) {
-
-        const y =
-            margen + (altoGrafico / 4) * i;
-
+        const y = margen + (altoGrafico / 4) * i;
         contexto.beginPath();
-
         contexto.moveTo(margen, y);
-
         contexto.lineTo(ancho - margen, y);
-
         contexto.stroke();
-
     }
 
     contexto.beginPath();
 
-    historial.forEach((precio, indice) => {
+    historial.forEach((precio, idx) => {
+        const x = margen + (idx / (historial.length - 1)) * anchoGrafico;
+        const y = margen + ((maximo - precio) / rango) * altoGrafico;
 
-        const x =
-            margen +
-            (indice / (historial.length - 1)) *
-            anchoGrafico;
-
-        const y =
-            margen +
-            (
-                (maximo - precio) / rango
-            ) *
-            altoGrafico;
-
-        if (indice === 0) {
-            contexto.moveTo(x, y);
-        } else {
-            contexto.lineTo(x, y);
-        }
-
+        if (idx === 0) contexto.moveTo(x, y);
+        else contexto.lineTo(x, y);
     });
 
-    contexto.strokeStyle =
-        inversion.variacion >= 0
-            ? "#4ade80"
-            : "#f87171";
-
+    contexto.strokeStyle = inversion.variacion >= 0 ? "#4ade80" : "#f87171";
     contexto.lineWidth = 2.5;
-
     contexto.stroke();
 
     contexto.fillStyle = "#f5c76b";
-
     contexto.font = "bold 13px Arial";
-
-    contexto.fillText(
-        formatoDinero(inversion.precio),
-        margen,
-        17
-    );
-
+    contexto.fillText(formatoDinero(inversion.precio), margen, 17);
 }
 
 
@@ -3908,21 +3586,13 @@ function dibujarGraficoMercado() {
 // ========================================
 
 function actualizarTodoMercado() {
-
     actualizarResumenMercado();
-
     actualizarTablaMercado();
-
     actualizarCartera();
-
     dibujarGraficoMercado();
-
     actualizarEstadisticas();
-
     actualizarRenacimiento();
-
     actualizarProgresion();
-
 }
 
 
@@ -3931,38 +3601,24 @@ function actualizarTodoMercado() {
 // ========================================
 
 function guardarInversiones() {
-
     const datos = {
-
         inversiones: inversiones.map(inversion => ({
-
             precio: inversion.precio,
-
             cantidad: inversion.cantidad,
-
             costoPromedio: inversion.costoPromedio,
-
             tiempo: inversion.tiempo,
-
             historial: inversion.historial,
-
             variacion: inversion.variacion
-
         })),
-
         gananciasInversiones,
-
         gananciasRealizadas,
-
         operacionesMercado
-
     };
 
     localStorage.setItem(
         "imperioInversiones",
         JSON.stringify(datos)
     );
-
 }
 
 
@@ -3971,16 +3627,11 @@ function guardarInversiones() {
 // ========================================
 
 function cargarInversiones() {
-
-    const guardado =
-        localStorage.getItem("imperioInversiones");
-
+    const guardado = localStorage.getItem("imperioInversiones");
     if (!guardado) return;
 
     try {
-
         const datos = JSON.parse(guardado);
-
         const datosInversiones = Array.isArray(datos)
             ? datos
             : datos.inversiones;
@@ -3988,57 +3639,29 @@ function cargarInversiones() {
         if (!Array.isArray(datosInversiones)) return;
 
         inversiones.forEach((inversion, indice) => {
-
-            const guardadoInversion =
-                datosInversiones[indice];
-
+            const guardadoInversion = datosInversiones[indice];
             if (!guardadoInversion) return;
 
-            inversion.cantidad =
-                guardadoInversion.cantidad || 0;
-
-            inversion.precio =
-                guardadoInversion.precio ?? inversion.precioBase;
-
-            inversion.costoPromedio =
-                guardadoInversion.costoPromedio ?? inversion.precio;
-
-            inversion.tiempo =
-                guardadoInversion.tiempo || 0;
-
+            inversion.cantidad = guardadoInversion.cantidad || 0;
+            inversion.precio = guardadoInversion.precio ?? inversion.precioBase;
+            inversion.costoPromedio = guardadoInversion.costoPromedio ?? inversion.precio;
+            inversion.tiempo = guardadoInversion.tiempo || 0;
             inversion.historial =
                 Array.isArray(guardadoInversion.historial) &&
                 guardadoInversion.historial.length > 0
                     ? guardadoInversion.historial
                     : [inversion.precio];
-
-            inversion.variacion =
-                guardadoInversion.variacion || 0;
-
+            inversion.variacion = guardadoInversion.variacion || 0;
         });
 
         if (!Array.isArray(datos)) {
-
-            gananciasInversiones =
-                datos.gananciasInversiones || 0;
-
-            gananciasRealizadas =
-                datos.gananciasRealizadas || 0;
-
-            operacionesMercado =
-                datos.operacionesMercado || 0;
-
+            gananciasInversiones = datos.gananciasInversiones || 0;
+            gananciasRealizadas = datos.gananciasRealizadas || 0;
+            operacionesMercado = datos.operacionesMercado || 0;
         }
-
     } catch (error) {
-
-        console.error(
-            "Error al cargar el mercado:",
-            error
-        );
-
+        console.error("Error al cargar el mercado:", error);
     }
-
 }
 
 
@@ -4046,17 +3669,12 @@ function cargarInversiones() {
 // 49. SELECTOR DEL GRÁFICO
 // ========================================
 
-const selectorGrafico =
-    document.getElementById("selector-grafico");
+const selectorGrafico = document.getElementById("selector-grafico");
 
 if (selectorGrafico) {
-
     selectorGrafico.addEventListener("change", () => {
-
         dibujarGraficoMercado();
-
     });
-
 }
 
 
@@ -4065,9 +3683,7 @@ if (selectorGrafico) {
 // ========================================
 
 window.addEventListener("resize", () => {
-
     dibujarGraficoMercado();
-
 });
 
 
@@ -4136,7 +3752,7 @@ function restaurarBienPatrimonio(uid) {
     mostrarToast(`✨ ¡${bien.nombre} restaurado! Tasación: ${formatoDinero(bien.valorActual)} (+${bonoPrestigio} Prestigio)`, "exito");
 }
 
-function prepararSubasta(uid) {
+async function prepararSubasta(uid) {
     if (subastaActiva) {
         mostrarToast("⚠️ Ya hay una subasta en vivo en curso.", "error");
         return;
@@ -4149,17 +3765,29 @@ function prepararSubasta(uid) {
     const multMercado = tendenciaMercadoLujo[bien.tipo] || 1.0;
 
     const reservaSugerida = Math.round(bien.valorActual * 0.9);
-    const entrada = prompt(
-        `Vas a subastar: ${bien.nombre}\n` +
-        `Tasación actual: ${formatoDinero(bien.valorActual)} (Tendencia mercado: ${multMercado.toFixed(2)}x)\n\n` +
-        `Ingresá el PRECIO MÍNIMO DE RESERVA (si no se alcanza, vuelve a tu colección con 3% de multa):`,
-        reservaSugerida
-    );
+    const entrada = await mostrarModal({
+        titulo: "Configurar Subasta",
+        icono: "🔨",
+        tipo: "prompt",
+        valorDefecto: reservaSugerida,
+        textoAceptar: "Iniciar Subasta",
+        textoCancelar: "Cancelar",
+        mensaje: `
+            Vas a subastar: <strong>${bien.icono} ${bien.nombre}</strong><br>
+            Tasación actual: <span style="color:#10b981; font-weight:bold;">${formatoDinero(bien.valorActual)}</span> 
+            <span style="color:#94a3b8;">(Tendencia: ${multMercado.toFixed(2)}x)</span><br><br>
+            Ingresá el <strong>PRECIO MÍNIMO DE RESERVA</strong> <small style="color:#94a3b8;">(si no se alcanza, vuelve a tu colección con 3% de multa)</small>:
+        `
+    });
 
     if (entrada === null) return;
     const precioReserva = Math.max(0, parseInt(entrada, 10) || 0);
 
-    inventarioPatrimonio.splice(index, 1);
+    // Revalidamos por si cambió algo mientras el modal estaba abierto
+    const indexActual = inventarioPatrimonio.findIndex(x => x.uid === uid);
+    if (indexActual === -1 || subastaActiva) return;
+
+    inventarioPatrimonio.splice(indexActual, 1);
 
     const techoPostores = Math.round(bien.valorActual * multMercado * (0.95 + Math.random() * 0.45));
 
@@ -4409,37 +4037,22 @@ document.querySelectorAll(".boton-filtro-lujo").forEach(btn => {
 // ========================================
 
 function iniciarJuego() {
-
     cargarPartida();
-
     cargarInversiones();
-
     calcularMultiplicadorGeneral();
-
     calcularIngresos();
-
     actualizarNegocios();
-
     actualizarPersonal();
-
     actualizarNivel();
-
     actualizarEstadisticas();
-
     actualizarFinanzas();
-
     actualizarMejorasGenerales();
-
     actualizarRenacimiento();
-
     actualizarProgresion();
-
     actualizarTodoMercado();
-
     actualizarPatrimonio();
 
     console.log("Imperio Económico iniciado correctamente.");
-
 }
 
 iniciarJuego();
@@ -4450,29 +4063,21 @@ iniciarJuego();
 // ========================================
 
 setInterval(() => {
-
     if (ingresosPorSegundo > 0) {
-
         dinero += ingresosPorSegundo;
-
         dineroAcumulado += ingresosPorSegundo;
-
     }
     procesarCuotasPrestamos();
 
     actualizarEstadisticas();
-
     actualizarFinanzas();
-
     actualizarRenacimiento();
-
     actualizarProgresion();
 
     const secMejoras = document.getElementById("seccion-mejoras");
     if (secMejoras && !secMejoras.hidden) {
         actualizarMejorasGenerales();
     }
-
 }, 1000);
 
 
@@ -4481,11 +4086,8 @@ setInterval(() => {
 // ========================================
 
 setInterval(() => {
-
     guardarPartida();
-
     guardarInversiones();
-
 }, 5000);
 
 
@@ -4494,17 +4096,12 @@ setInterval(() => {
 // ========================================
 
 setInterval(() => {
-
     procesarInversiones();
-
 }, 1000);
 
-
 setInterval(() => {
-
     actualizarCotizaciones();
     ejecutarCicloPatrimonio();
-
 }, 10000);
 
 
@@ -4513,7 +4110,6 @@ setInterval(() => {
 // ========================================
 
 function iniciarMenuInicio() {
-
     const pantallaInicio = document.getElementById("pantalla-inicio");
     const btnContinuar = document.getElementById("btn-continuar");
     const btnNuevaPartida = document.getElementById("btn-nueva-partida");
@@ -4552,14 +4148,21 @@ function iniciarMenuInicio() {
     }
 
     if (btnNuevaPartida) {
-        btnNuevaPartida.addEventListener("click", () => {
+        btnNuevaPartida.addEventListener("click", async () => {
             const hayGuardado = Boolean(localStorage.getItem("imperioEconomico"));
 
             if (hayGuardado) {
-                const confirmar = confirm(
-                    "¿Estás seguro de empezar una nueva partida?\n\n" +
-                    "Se borrará todo tu progreso actual (dinero, empresas, niveles, patrimonio y renacimientos)."
-                );
+                const confirmar = await mostrarModal({
+                    titulo: "¿Empezar Nueva Partida?",
+                    icono: "⚠️",
+                    tipo: "confirm",
+                    textoAceptar: "Sí, Borrar Todo",
+                    textoCancelar: "Cancelar",
+                    mensaje: `
+                        ¿Estás seguro de empezar una nueva partida?<br><br>
+                        Se borrará <strong style="color:#f87171;">todo tu progreso actual</strong> (dinero, empresas, niveles, patrimonio y renacimientos).
+                    `
+                });
                 if (!confirmar) return;
             }
 
@@ -4645,7 +4248,6 @@ function iniciarMenuInicio() {
             pantallaInicio.hidden = false;
         });
     }
-
 }
 
 iniciarMenuInicio();
@@ -4656,8 +4258,6 @@ iniciarMenuInicio();
 // ========================================
 
 window.addEventListener("beforeunload", () => {
-
     guardarPartida();
     guardarInversiones();
-
 });

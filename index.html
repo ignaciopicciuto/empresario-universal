@@ -650,9 +650,30 @@
 
     </div>
 
-    <!-- Contenedor de notificaciones flotantes -->
+   <!-- Contenedor de notificaciones flotantes -->
     <div id="notificaciones-toast" class="toast-contenedor"></div>
 
-   <script src="script.js?v=22"></script>
+    <!-- Modal Personalizado del Juego (siempre ANTES de script.js) -->
+    <div id="custom-modal-overlay" class="modal-overlay oculto">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span id="modal-icono" class="modal-icono">🏛️</span>
+                <h3 id="modal-titulo">Notificación</h3>
+            </div>
+            <div id="modal-mensaje" class="modal-body"></div>
+            
+            <div id="modal-input-container" class="modal-input-group oculto">
+                <span class="input-prefix">$</span>
+                <input type="number" id="modal-input" autocomplete="off">
+            </div>
+
+            <div class="modal-footer">
+                <button id="modal-btn-cancelar" class="btn-modal btn-cancelar" type="button">Cancelar</button>
+                <button id="modal-btn-aceptar" class="btn-modal btn-aceptar" type="button">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=23"></script>
 </body>
 </html>
